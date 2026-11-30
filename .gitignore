@@ -1,0 +1,26 @@
+# Credenciales
+.env
+
+# El código descarga la data de AACT
+data/**
+!data/**/
+!data/**/.gitkeep
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Bitácoras de ejecución
+reportes/*.log
+
+# Editor / SO
+.vscode/
+.idea/
+.DS_Store
