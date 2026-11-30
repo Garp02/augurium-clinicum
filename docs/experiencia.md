@@ -8,3 +8,6 @@ y riesgos del plan de contingencia que se activaron (sección 5).
 | 2026-11-29 | Se agrega `calculated_values` a las tablas extraídas | AACT ya calcula edades en años, número de sitios y conteos de desenlaces de forma homogénea; sirve para verificar las variables construidas | Ninguno | — |
 | 2026-11-29 | País principal con respaldo en `countries` para estudios sin sitios | La regla "país con más sitios" no está definida sin sitios | Ninguno | — |
 | 2026-11-29 | Anotaciones de la muestra de validación en `etiquetado/` (versionado) | Son datos creados por el equipo y no se pueden volver a descargar | Ninguno | — |
+| 2026-11-30 | La categoría propia de faltantes (`MISSING`) se asigna en la capa plata y no al construir las variables | Así todas las variables categóricas usan la misma codificación; los faltantes numéricos se conservan | Ninguno | Ibrahim |
+| 2026-11-30 | La selección de cohortes (`cohorte.py`) sigue leyendo la capa bronce | Las columnas que usa (estado, fechas, país, textos) no cambian con la limpieza; así se mantienen los conteos del hito 1 | Ninguno | Ibrahim |
+| 2026-11-30 | Capa plata construida por Ibrahim (asignada a Omar en el día 3) | Bloqueaba la construcción de variables de la semana 2 | Recupera el retraso de la semana 1 | Ibrahim |
