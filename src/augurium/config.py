@@ -94,6 +94,18 @@ KAPPA_MINIMO = 0.80
 PRECISION_MINIMA_REGLAS = 0.90
 SENSIBILIDAD_MINIMA_REGLAS = 0.85
 
+# Limpieza (3.3.2)
+CATEGORIA_FALTANTE = "MISSING"  # los faltantes en variables categóricas son una categoría propia
+CATEGORIA_NO_APLICA = "NOT_APPLICABLE"  # AACT codifica "no aplica" como el texto "NA"
+ANIOS_POR_UNIDAD = {
+    "YEAR": 1.0,
+    "MONTH": 1 / 12,
+    "WEEK": 7 / 365.25,
+    "DAY": 1 / 365.25,
+    "HOUR": 1 / (365.25 * 24),
+    "MINUTE": 1 / (365.25 * 24 * 60),
+}
+
 # Vocabulario de terminación que constituye fuga de información en los textos (3.2.4)
 VOCABULARIO_TERMINACION = [
     "terminated",
