@@ -1,0 +1,71 @@
+paso,n_antes,n_despues,n_eliminados,nota
+studies: tipos de dato,613361,613361,0,71 columnas
+studies: recorte de textos y vacíos a faltante,613361,613361,0,20 columnas; valores modificados: 0
+studies.study_first_posted_date_type: homologación de categorías,613361,613361,0,a MISSING: 0; a NOT_APPLICABLE: 0; otros valores reescritos: 0; categorías: 2
+studies.results_first_posted_date_type: homologación de categorías,613361,613361,0,a MISSING: 532202; a NOT_APPLICABLE: 0; otros valores reescritos: 0; categorías: 3
+studies.disposition_first_posted_date_type: homologación de categorías,613361,613361,0,a MISSING: 603502; a NOT_APPLICABLE: 0; otros valores reescritos: 0; categorías: 3
+studies.last_update_posted_date_type: homologación de categorías,613361,613361,0,a MISSING: 0; a NOT_APPLICABLE: 0; otros valores reescritos: 0; categorías: 2
+studies.start_date_type: homologación de categorías,613361,613361,0,a MISSING: 186091; a NOT_APPLICABLE: 0; otros valores reescritos: 0; categorías: 3
+studies.completion_date_type: homologación de categorías,613361,613361,0,a MISSING: 23426; a NOT_APPLICABLE: 0; otros valores reescritos: 0; categorías: 3
+studies.primary_completion_date_type: homologación de categorías,613361,613361,0,a MISSING: 21953; a NOT_APPLICABLE: 0; otros valores reescritos: 0; categorías: 3
+studies.study_type: homologación de categorías,613361,613361,0,a MISSING: 989; a NOT_APPLICABLE: 0; otros valores reescritos: 0; categorías: 4
+studies.overall_status: homologación de categorías,613361,613361,0,a MISSING: 0; a NOT_APPLICABLE: 0; otros valores reescritos: 0; categorías: 14
+studies.last_known_status: homologación de categorías,613361,613361,0,a MISSING: 514954; a NOT_APPLICABLE: 0; otros valores reescritos: 0; categorías: 5
+studies.phase: homologación de categorías,613361,613361,0,a MISSING: 145374; a NOT_APPLICABLE: 242309; otros valores reescritos: 24913; categorías: 9
+studies.enrollment_type: homologación de categorías,613361,613361,0,a MISSING: 17146; a NOT_APPLICABLE: 0; otros valores reescritos: 0; categorías: 3
+studies.source_class: homologación de categorías,613361,613361,0,a MISSING: 989; a NOT_APPLICABLE: 0; otros valores reescritos: 0; categorías: 9
+studies.biospec_retention: homologación de categorías,613361,613361,0,a MISSING: 585152; a NOT_APPLICABLE: 0; otros valores reescritos: 0; categorías: 4
+studies.plan_to_share_ipd: homologación de categorías,613361,613361,0,a MISSING: 286185; a NOT_APPLICABLE: 0; otros valores reescritos: 0; categorías: 4
+studies.expanded_access_status_for_nctid: homologación de categorías,613361,613361,0,a MISSING: 612450; a NOT_APPLICABLE: 0; otros valores reescritos: 0; categorías: 5
+studies: indicador de término anterior al inicio,613361,613361,0,estudios marcados: 73 (se conservan)
+eligibilities: tipos de dato,612372,612372,0,14 columnas
+eligibilities: recorte de textos y vacíos a faltante,612372,612372,0,3 columnas; valores modificados: 0
+eligibilities.sampling_method: homologación de categorías,612372,612372,0,a MISSING: 473311; a NOT_APPLICABLE: 0; otros valores reescritos: 0; categorías: 3
+eligibilities.gender: homologación de categorías,612372,612372,0,a MISSING: 414; a NOT_APPLICABLE: 0; otros valores reescritos: 0; categorías: 4
+eligibilities.minimum_age: edad a años,612372,612372,0,convertidas: 573719; faltantes: 38653; no reconocidas: 0
+eligibilities.maximum_age: edad a años,612372,612372,0,convertidas: 325587; faltantes: 286785; no reconocidas: 0
+designs: tipos de dato,608557,608557,0,14 columnas
+designs: recorte de textos y vacíos a faltante,608557,608557,0,2 columnas; valores modificados: 0
+designs.allocation: homologación de categorías,608557,608557,0,a MISSING: 146129; a NOT_APPLICABLE: 105378; otros valores reescritos: 0; categorías: 4
+designs.intervention_model: homologación de categorías,608557,608557,0,a MISSING: 147032; a NOT_APPLICABLE: 0; otros valores reescritos: 0; categorías: 6
+designs.observational_model: homologación de categorías,608557,608557,0,a MISSING: 471158; a NOT_APPLICABLE: 0; otros valores reescritos: 0; categorías: 10
+designs.primary_purpose: homologación de categorías,608557,608557,0,a MISSING: 147238; a NOT_APPLICABLE: 0; otros valores reescritos: 0; categorías: 11
+designs.time_perspective: homologación de categorías,608557,608557,0,a MISSING: 468289; a NOT_APPLICABLE: 0; otros valores reescritos: 0; categorías: 5
+designs.masking: homologación de categorías,608557,608557,0,a MISSING: 145860; a NOT_APPLICABLE: 0; otros valores reescritos: 0; categorías: 6
+keywords: tipos de dato,1664777,1664777,0,4 columnas
+keywords: recorte de textos y vacíos a faltante,1664777,1664777,0,2 columnas; valores modificados: 0
+detailed_descriptions: tipos de dato,612372,612372,0,3 columnas
+detailed_descriptions: recorte de textos y vacíos a faltante,612372,612372,0,1 columnas; valores modificados: 0
+brief_summaries: tipos de dato,612372,612372,0,3 columnas
+brief_summaries: recorte de textos y vacíos a faltante,612372,612372,0,1 columnas; valores modificados: 0
+facilities: tipos de dato,3568251,3568251,0,10 columnas
+facilities: recorte de textos y vacíos a faltante,3568251,3568251,0,5 columnas; valores modificados: 1
+facilities.status: homologación de categorías,3568251,3568251,0,a MISSING: 3049681; a NOT_APPLICABLE: 0; otros valores reescritos: 0; categorías: 10
+countries: tipos de dato,829442,829442,0,4 columnas
+countries: recorte de textos y vacíos a faltante,829442,829442,0,1 columnas; valores modificados: 1
+sponsors: tipos de dato,976860,976860,0,5 columnas
+sponsors: recorte de textos y vacíos a faltante,976860,976860,0,1 columnas; valores modificados: 0
+sponsors.agency_class: homologación de categorías,976860,976860,0,a MISSING: 989; a NOT_APPLICABLE: 0; otros valores reescritos: 0; categorías: 10
+sponsors.lead_or_collaborator: homologación de categorías,976860,976860,0,a MISSING: 0; a NOT_APPLICABLE: 0; otros valores reescritos: 976860; categorías: 2
+overall_officials: tipos de dato,539843,539843,0,5 columnas
+overall_officials: recorte de textos y vacíos a faltante,539843,539843,0,2 columnas; valores modificados: 0
+overall_officials.role: homologación de categorías,539843,539843,0,a MISSING: 1386; a NOT_APPLICABLE: 0; otros valores reescritos: 0; categorías: 5
+responsible_parties: tipos de dato,594933,594933,0,8 columnas
+responsible_parties: recorte de textos y vacíos a faltante,594933,594933,0,5 columnas; valores modificados: 0
+responsible_parties.responsible_party_type: homologación de categorías,594933,594933,0,a MISSING: 25348; a NOT_APPLICABLE: 0; otros valores reescritos: 0; categorías: 4
+interventions: tipos de dato,1037854,1037854,0,5 columnas
+interventions: recorte de textos y vacíos a faltante,1037854,1037854,0,2 columnas; valores modificados: 0
+interventions.intervention_type: homologación de categorías,1037854,1037854,0,a MISSING: 0; a NOT_APPLICABLE: 0; otros valores reescritos: 0; categorías: 11
+design_groups: tipos de dato,1130150,1130150,0,5 columnas
+design_groups: recorte de textos y vacíos a faltante,1130150,1130150,0,2 columnas; valores modificados: 0
+design_groups.group_type: homologación de categorías,1130150,1130150,0,a MISSING: 174873; a NOT_APPLICABLE: 0; otros valores reescritos: 0; categorías: 7
+design_outcomes: tipos de dato,3848428,3848428,0,7 columnas
+design_outcomes: recorte de textos y vacíos a faltante,3848428,3848428,0,4 columnas; valores modificados: 0
+design_outcomes.outcome_type: homologación de categorías,3848428,3848428,0,a MISSING: 0; a NOT_APPLICABLE: 0; otros valores reescritos: 3848428; categorías: 3
+browse_conditions: tipos de dato,4440328,4440328,0,5 columnas
+browse_conditions: recorte de textos y vacíos a faltante,4440328,4440328,0,2 columnas; valores modificados: 0
+browse_conditions.mesh_type: homologación de categorías,4440328,4440328,0,a MISSING: 0; a NOT_APPLICABLE: 0; otros valores reescritos: 4440328; categorías: 2
+calculated_values: tipos de dato,613361,613361,0,19 columnas
+calculated_values: recorte de textos y vacíos a faltante,613361,613361,0,0 columnas; valores modificados: 0
+calculated_values.minimum_age_unit: homologación de categorías,613361,613361,0,a MISSING: 39642; a NOT_APPLICABLE: 0; otros valores reescritos: 573719; categorías: 7
+calculated_values.maximum_age_unit: homologación de categorías,613361,613361,0,a MISSING: 287774; a NOT_APPLICABLE: 0; otros valores reescritos: 325587; categorías: 7
