@@ -1,0 +1,31 @@
+# Python >= 3.10. Versiones fijas para reproducibilidad (sección 3.6.1).
+# Instalación:  pip install -r requirements.txt && pip install -e .
+
+# Extracción y datos
+pandas==2.3.3
+numpy==2.2.6
+pyarrow==23.0.1
+SQLAlchemy==2.0.46
+psycopg[binary]==3.3.9
+python-dotenv==1.2.4
+
+# Modelado y evaluación
+scipy==1.15.2
+scikit-learn==1.7.2
+imbalanced-learn==0.14.1
+xgboost==3.2.0
+shap==0.48.0
+
+# Texto
+gensim==4.4.0
+sentence-transformers==5.1.0
+torch==2.12.0
+
+# Visualización y cuadernos
+matplotlib==3.10.0
+ipykernel==6.31.0
+nbformat==5.10.4
+nbclient==0.10.2
+
+# Pruebas
+pytest==9.0.2
