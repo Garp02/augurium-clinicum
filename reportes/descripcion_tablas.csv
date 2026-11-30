@@ -1,0 +1,17 @@
+tabla,renglones,columnas,estudios,max_renglones_por_estudio,relacion
+studies,613361,71,613361,1,1:1
+eligibilities,612372,14,612372,1,1:1
+designs,608557,14,608557,1,1:1
+keywords,1664777,4,391070,489,1:n
+detailed_descriptions,612372,3,612372,1,1:1
+brief_summaries,612372,3,612372,1,1:1
+facilities,3568251,10,552099,3510,1:n
+countries,829442,4,558374,61,1:n
+sponsors,976860,5,613361,179,1:n
+overall_officials,539843,5,430522,286,1:n
+responsible_parties,594933,8,594933,1,1:1
+interventions,1037854,5,551043,97,1:n
+design_groups,1130150,5,539223,63,1:n
+design_outcomes,3848428,7,595736,2334,1:n
+browse_conditions,4440328,5,483052,415,1:n
+calculated_values,613361,19,613361,1,1:1

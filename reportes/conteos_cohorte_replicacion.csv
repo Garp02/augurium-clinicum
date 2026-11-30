@@ -1,0 +1,7 @@
+paso,n_antes,n_despues,n_eliminados,nota,n_positivos,prop_positivos
+0. estudios en AACT,,613361,,,,
+1. estado Completed o Terminated,613361.0,370878,242483.0,,34820.0,0.0939
+2. inicio en 2000 o posterior,370878.0,362390,8488.0,sin fecha de inicio se excluyen,34348.0,0.0948
+3. término anterior al 2019-06-01,362390.0,184867,177523.0,sin fecha de término: 6121,18386.0,0.0995
+4. país principal entre los 25 más frecuentes,184867.0,151580,33287.0,sin país: 19946; país tomado de countries por no tener sitios: 0,16617.0,0.1096
+5. con palabras clave y descripción detallada,151580.0,74993,76587.0,sin palabras clave: 44747; sin descripción detallada: 54427,8717.0,0.1162
