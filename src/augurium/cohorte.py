@@ -149,9 +149,10 @@ def seleccionar_cohorte_temporal(t: dict[str, pd.DataFrame] | None = None) -> tu
             {True: "entrenamiento", False: "prueba"}
         )
     )
+    s = s.sort_values("nct_id").reset_index(drop=True)
     s.attrs["paises_principales"] = top
-   
-    return s.reset_index(drop=True), reg, info
+
+    return s, reg, info
 
 
 def comparar_con_referencia(cohorte: pd.DataFrame) -> dict:

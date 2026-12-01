@@ -68,11 +68,37 @@ def test_limpiar_tabla_conserva_renglones_y_registra():
 
 
 def test_vocabulario_terminacion():
-    s = pd.Series(["The study was terminated early.", "Determinate dose", None, "Slow Accrual noted"])
-    assert limpieza.contiene_vocabulario_terminacion(s).tolist() == [True, False, False, True]
+    s = pd.Series(["The study was terminated early.", "Determinate dose", None, "Slow Accrual noted", "Closed prematurely."])
+    assert limpieza.contiene_vocabulario_terminacion(s).tolist() == [True, False, False, True, True]
     q = limpieza.quitar_vocabulario_terminacion(s)
     assert q[0] == "The study was early." and q[1] == "Determinate dose" and q[3] == "noted"
     assert not limpieza.contiene_vocabulario_terminacion(q).any()
+
+    con_oraciones = pd.Series(["Phase 2 trial. This study was terminated due to low accrual. Primary endpoint is OS."])
+    sin_oracion = limpieza.quitar_vocabulario_terminacion(con_oraciones, quitar_oracion=True)
+    assert sin_oracion[0] == "Phase 2 trial. Primary endpoint is OS."
+    assert not limpieza.contiene_vocabulario_terminacion(sin_oracion).any()
+
+
+def test_edades_y_primary_completion_inconsistentes():
+    import datetime as dt
+    el = _tabla_arrow({
+        "nct_id": ["NCT1", "NCT2", "NCT3"],
+        "minimum_age": ["65 Years", "18 Years", None],
+        "maximum_age": ["18 Years", "65 Years", "50 Years"],
+        "gender": ["ALL", None, "FEMALE"],
+    })
+    r_el = limpieza.limpiar_tabla("eligibilities", el, RegistroPasos("prueba_el"))
+    assert r_el["edades_inconsistentes"].tolist() == [True, False, False]
+
+    st = _tabla_arrow({
+        "nct_id": ["NCT1", "NCT2"],
+        "start_date": pa.array([dt.date(2015, 1, 1), dt.date(2015, 1, 1)], pa.date32()),
+        "completion_date": pa.array([dt.date(2016, 1, 1), dt.date(2016, 1, 1)], pa.date32()),
+        "primary_completion_date": pa.array([dt.date(2014, 1, 1), dt.date(2015, 6, 1)], pa.date32()),
+    })
+    r_st = limpieza.limpiar_tabla("studies", st, RegistroPasos("prueba_st"))
+    assert r_st["primary_completion_inconsistente"].tolist() == [True, False]
 
 
 def test_remite_a_descripcion():

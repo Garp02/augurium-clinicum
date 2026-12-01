@@ -159,11 +159,22 @@ def limpiar_tabla(tabla: str, df: pd.DataFrame, registro: RegistroPasos) -> pd.D
             registro.anotar(f"{tabla}.{col}: edad a años", df, n,
                             nota=f"convertidas: {int(anios.notna().sum())}; faltantes: {int(texto.isna().sum())}; "
                                  f"no reconocidas: {no_reconocidas}")
+        df["edades_inconsistentes"] = (df["minimum_age"] > df["maximum_age"]).fillna(False).astype("boolean")
+        registro.anotar(f"{tabla}: indicador de edad mínima mayor a máxima", df, n,
+                        nota=f"estudios marcados: {int(df['edades_inconsistentes'].sum())} (se conservan)")
 
     if tabla == "studies":
         df["fechas_inconsistentes"] = (df["completion_date"] < df["start_date"]).fillna(False).astype("boolean")
         registro.anotar(f"{tabla}: indicador de término anterior al inicio", df, n,
                         nota=f"estudios marcados: {int(df['fechas_inconsistentes'].sum())} (se conservan)")
+        if "primary_completion_date" in df:
+            df["primary_completion_inconsistente"] = (
+                df["primary_completion_date"] < df["start_date"]
+            ).fillna(False).astype("boolean")
+            registro.anotar(
+                f"{tabla}: indicador de término primario anterior al inicio", df, n,
+                nota=f"estudios marcados: {int(df['primary_completion_inconsistente'].sum())} (se conservan)",
+            )
 
     if len(df) != n:
         raise AssertionError(f"La limpieza de {tabla} cambió el número de renglones ({n} -> {len(df)})")
@@ -237,6 +248,8 @@ TEXTOS_MODELO = {
     "resumen_breve": ("brief_summaries", "description"),
     "palabras_clave": ("keywords", "name"),
     "criterios_elegibilidad": ("eligibilities", "criteria"),
+    "titulo_breve": ("studies", "brief_title"),
+    "titulo_oficial": ("studies", "official_title"),
 }
 
 
@@ -244,9 +257,23 @@ def contiene_vocabulario_terminacion(texto: pd.Series) -> pd.Series:
     return texto.astype("string").str.contains(PATRON_VOCABULARIO_TERMINACION, na=False)
 
 
-def quitar_vocabulario_terminacion(texto: pd.Series) -> pd.Series:
-    """Elimina los términos de cfg.VOCABULARIO_TERMINACION (conjunto libre de fuga, Análisis 3)."""
-    s = texto.astype("string").str.replace(PATRON_VOCABULARIO_TERMINACION, " ", regex=True)
+def quitar_vocabulario_terminacion(texto: pd.Series, quitar_oracion: bool = False) -> pd.Series:
+    """Elimina los términos de cfg.VOCABULARIO_TERMINACION (conjunto libre de fuga, Análisis 3).
+
+    Si `quitar_oracion=True`, elimina la oración completa que contiene el término para reducir
+    fuga contextual en modelos como PubMedBERT.
+    """
+    s = texto.astype("string")
+    if quitar_oracion:
+        def _filtrar_oraciones(val: object) -> object:
+            if pd.isna(val):
+                return pd.NA
+            oraciones = re.split(r"(?<=[.!?])\s+|\n+", str(val))
+            limpias = [o for o in oraciones if o and not PATRON_VOCABULARIO_TERMINACION.search(o)]
+            return " ".join(limpias).strip()
+
+        return s.map(_filtrar_oraciones).astype("string")
+    s = s.str.replace(PATRON_VOCABULARIO_TERMINACION, " ", regex=True)
     return s.str.replace(r"\s{2,}", " ", regex=True).str.strip()
 
 
