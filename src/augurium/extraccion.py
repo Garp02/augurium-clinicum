@@ -14,14 +14,16 @@ Uso:
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import time
 from datetime import datetime, timezone
+from pathlib import Path
 
 import pyarrow as pa
 import pyarrow.parquet as pq
 
-from augurium.config import BRONCE, ESQUEMA_AACT, TABLAS_AACT
+from augurium.config import BRONCE, ESQUEMA_AACT, REPORTES, TABLAS_AACT
 from augurium.db import conectar
 
 TAMANIO_BLOQUE = 100_000
@@ -61,6 +63,44 @@ def _expresion(columna: str, tipo_pg: str) -> str:
     return f'"{columna}"::double precision' if tipo_pg == "numeric" else f'"{columna}"'
 
 
+def sha256_archivo(ruta: Path) -> str:
+    """Calcula el hash SHA-256 de un archivo en bloques de 1 MiB."""
+    h = hashlib.sha256()
+    with ruta.open("rb") as f:
+        for bloque in iter(lambda: f.read(1 << 20), b""):
+            h.update(bloque)
+    return h.hexdigest()
+
+
+def verificar_instantanea(
+    dir_bronce: Path = BRONCE,
+    ruta_manifiesto: Path = REPORTES / "manifiesto_bronce.json",
+) -> dict[str, str]:
+    """Verifica que los Parquet de `dir_bronce` coincidan con los SHA-256 del manifiesto oficial."""
+    if not ruta_manifiesto.exists():
+        raise FileNotFoundError(f"No existe el manifiesto oficial: {ruta_manifiesto}")
+    manifiesto = json.loads(ruta_manifiesto.read_text(encoding="utf-8"))
+    verificados: dict[str, str] = {}
+    errores: list[str] = []
+    for tabla, info in manifiesto.get("tablas", {}).items():
+        esperado = info.get("sha256")
+        if not esperado:
+            errores.append(f"{tabla}: sin sha256 en el manifiesto")
+            continue
+        archivo = dir_bronce / info["archivo"]
+        if not archivo.exists():
+            errores.append(f"{tabla}: archivo faltante ({archivo})")
+            continue
+        actual = sha256_archivo(archivo)
+        if actual != esperado:
+            errores.append(f"{tabla}: hash distinto (esperado {esperado[:12]}..., actual {actual[:12]}...)")
+        else:
+            verificados[tabla] = actual
+    if errores:
+        raise ValueError("Instantánea de bronce no coincide con el manifiesto oficial:\n  - " + "\n  - ".join(errores))
+    return verificados
+
+
 def extraer_tabla(conexion, tabla: str, limite: int | None = None) -> dict:
     """Descarga una tabla completa a data/bronze/<tabla>.parquet y devuelve sus metadatos."""
     BRONCE.mkdir(parents=True, exist_ok=True)
@@ -95,6 +135,7 @@ def extraer_tabla(conexion, tabla: str, limite: int | None = None) -> dict:
         "columnas": len(esquema),
         "segundos": round(time.time() - inicio, 1),
         "archivo": destino.name,
+        "sha256": sha256_archivo(destino),
     }
 
 
@@ -126,7 +167,12 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("tablas", nargs="*", help="Tablas a extraer (por omisión, todas)")
     parser.add_argument("--limite", type=int, default=None, help="Renglones máximos por tabla (pruebas)")
+    parser.add_argument("--verificar", action="store_true", help="Verifica los SHA-256 de data/bronze contra reportes/manifiesto_bronce.json")
     args = parser.parse_args()
+    if args.verificar:
+        verificados = verificar_instantanea()
+        print(f"OK: {len(verificados)} tablas verificadas contra reportes/manifiesto_bronce.json")
+        return
     extraer(args.tablas or None, args.limite)
 
 

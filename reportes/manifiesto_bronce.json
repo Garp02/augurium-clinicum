@@ -1,0 +1,135 @@
+{
+  "tablas": {
+    "studies": {
+      "tabla": "studies",
+      "renglones": 613948,
+      "columnas": 71,
+      "segundos": 124.8,
+      "archivo": "studies.parquet",
+      "sha256": "0f5734c8821853ac71ce4eea6d8108341fb49f3be1164a36b9ef0bd10f6da32a"
+    },
+    "eligibilities": {
+      "tabla": "eligibilities",
+      "renglones": 612958,
+      "columnas": 14,
+      "segundos": 181.2,
+      "archivo": "eligibilities.parquet",
+      "sha256": "d1c215a3973c2779465d4754141ee1e965393b504453729cd082d5513c1c1af2"
+    },
+    "designs": {
+      "tabla": "designs",
+      "renglones": 609141,
+      "columnas": 14,
+      "segundos": 32.5,
+      "archivo": "designs.parquet",
+      "sha256": "4a42e45cd63239f2e49780c0ae0315e62efc33dd5e94189c0129db2c58ebf925"
+    },
+    "keywords": {
+      "tabla": "keywords",
+      "renglones": 1667206,
+      "columnas": 4,
+      "segundos": 55.9,
+      "archivo": "keywords.parquet",
+      "sha256": "bf3080bf4050bce7f518674d7b7a1a5b14e8e4e5d62372cff582e86de0ddbfff"
+    },
+    "detailed_descriptions": {
+      "tabla": "detailed_descriptions",
+      "renglones": 612958,
+      "columnas": 3,
+      "segundos": 161.6,
+      "archivo": "detailed_descriptions.parquet",
+      "sha256": "dbebb0ccc2206c3b5ecf6388e1d7bb762f17655754577d21eccb7fecf0c1522c"
+    },
+    "brief_summaries": {
+      "tabla": "brief_summaries",
+      "renglones": 612958,
+      "columnas": 3,
+      "segundos": 100.4,
+      "archivo": "brief_summaries.parquet",
+      "sha256": "9c4a11ecbc0902ed615c7779042a4ca0cb7f779b1e1303cca2c35eec29edfd90"
+    },
+    "facilities": {
+      "tabla": "facilities",
+      "renglones": 3570371,
+      "columnas": 10,
+      "segundos": 209.7,
+      "archivo": "facilities.parquet",
+      "sha256": "6e97fb88c971cdafb857ee128fe8335b70cdef9854a8af77078772d3cc4d5a5b"
+    },
+    "countries": {
+      "tabla": "countries",
+      "renglones": 830148,
+      "columnas": 4,
+      "segundos": 22.4,
+      "archivo": "countries.parquet",
+      "sha256": "a8488d1be76235a8bd47d82cd9c79ca2465c464c05875e896b78e082f44e5748"
+    },
+    "sponsors": {
+      "tabla": "sponsors",
+      "renglones": 977731,
+      "columnas": 5,
+      "segundos": 36.5,
+      "archivo": "sponsors.parquet",
+      "sha256": "10bba50758c90f59429eb6145763dbef633aed8f56445205c8641775e5d6e399"
+    },
+    "overall_officials": {
+      "tabla": "overall_officials",
+      "renglones": 540160,
+      "columnas": 5,
+      "segundos": 25.3,
+      "archivo": "overall_officials.parquet",
+      "sha256": "2c7a7be934d24fef2600135d0dd3e4f3e48425327ffc46e59c59d4222d8a26d0"
+    },
+    "responsible_parties": {
+      "tabla": "responsible_parties",
+      "renglones": 595520,
+      "columnas": 8,
+      "segundos": 20.7,
+      "archivo": "responsible_parties.parquet",
+      "sha256": "64c79364c5d1ccc7376346dad4b687be424847d54c9075c084d26014cd76de20"
+    },
+    "interventions": {
+      "tabla": "interventions",
+      "renglones": 1038889,
+      "columnas": 5,
+      "segundos": 82.1,
+      "archivo": "interventions.parquet",
+      "sha256": "47c07993c882cbc811c833f3fcfe82c13a54153ac8d43f4f8b57710475d2c509"
+    },
+    "design_groups": {
+      "tabla": "design_groups",
+      "renglones": 1131374,
+      "columnas": 5,
+      "segundos": 86.9,
+      "archivo": "design_groups.parquet",
+      "sha256": "dcba080de1d9f4730e2cc46987938cdae1873010083f8bf6890e2bceb5167dfb"
+    },
+    "design_outcomes": {
+      "tabla": "design_outcomes",
+      "renglones": 3853043,
+      "columnas": 7,
+      "segundos": 351.4,
+      "archivo": "design_outcomes.parquet",
+      "sha256": "d1a9c19cbab90ccc8b6e447bbea167cadfcac4ca6d935e2c03a167734a6b62bf"
+    },
+    "browse_conditions": {
+      "tabla": "browse_conditions",
+      "renglones": 4443793,
+      "columnas": 5,
+      "segundos": 174.3,
+      "archivo": "browse_conditions.parquet",
+      "sha256": "5e34a92f36bf4f8515094243b40e129636507e49a6b18f1eeda03d7d92ba970f"
+    },
+    "calculated_values": {
+      "tabla": "calculated_values",
+      "renglones": 613948,
+      "columnas": 19,
+      "segundos": 30.8,
+      "archivo": "calculated_values.parquet",
+      "sha256": "4801cf7711d06b429cedde1dc046473be0194d63ea7179d94453061b883de274"
+    }
+  },
+  "fecha_extraccion_utc": "2026-12-01T01:31:17+00:00",
+  "aact_max_updated_at": "2026-11-30T19:28:50.324970",
+  "limite": null
+}
