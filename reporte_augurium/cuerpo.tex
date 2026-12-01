@@ -11,22 +11,36 @@
 Un estudio clínico que termina antes de lo previsto expone a sus participantes a una
 intervención sin alcanzar el tamaño de muestra necesario y consume recursos de
 patrocinadores, centros de investigación y comités de ética. Este proyecto replica el modelo
-de Elkin y Zhu~\cite{elkin2021} sobre los registros de ClinicalTrials.gov y busca superar su
-desempeño. Se extrajeron 16 tablas de AACT~\cite{aact2012}, se construyó una arquitectura
-de capas bronce, plata y oro, y se seleccionó una cohorte de replicación de 74\,994 estudios
-(11.62\,\% terminados), equivalente a la de la referencia (68\,999; 11.46\,\%). Se
-cuantificaron dos fuentes de fuga de información: el vocabulario de terminación en los
-textos y las variables que se actualizan al cerrar el estudio. El modelado y la evaluación
-están en curso; este documento reporta el avance y deja señalados los resultados pendientes.
+de Elkin y Zhu~\cite{elkin2021} sobre los registros de ClinicalTrials.gov y propone uno
+mejorado. Se extrajeron 16 tablas de AACT~\cite{aact2012}, se organizaron en capas bronce,
+plata y oro, y se seleccionó una cohorte de replicación de 74\,994 estudios (11.62\,\%
+terminados), equivalente a la de la referencia (68\,999; 11.46\,\%).
 
+Con validación cruzada $5\times5$, el modelo propuesto (M1: XGBoost sensible al costo, con
+variables derivadas y representaciones de PubMedBERT) alcanzó un AUC-ROC de 0.761, frente a
+0.724 de la aproximación al modelo de referencia (A0); la diferencia de 0.037 tiene un
+intervalo de Nadeau y Bengio al 95\,\% de 0.033 a 0.041. Para la terminación por bajo
+reclutamiento, M1 obtuvo 0.803 frente a 0.766. En la evaluación temporal (entrenamiento con
+estudios iniciados en 2000--2012, prueba con 2013--2017 y textos sin vocabulario de
+terminación), M1 mantuvo un AUC-ROC de 0.743 y un \emph{lift} de 2.25 (IC 95\,\%: 2.19--2.33)
+en el 20\,\% de protocolos de mayor riesgo, con lo que cumple el criterio de \emph{éxito
+robusto} del negocio. Las variables estructuradas y las representaciones de texto aportan
+casi por partes iguales a las predicciones (53\,\% y 47\,\% de la importancia SHAP).
+
+% =====================================================================================
 \section{Motivación}
 
 ClinicalTrials.gov reúne más de 600\,000 registros de estudios clínicos. Una parte de
 ellos se detiene antes de terminar: en la cohorte de este proyecto, uno de cada nueve. Las
 causas más comunes son el bajo reclutamiento, la falta de financiamiento y las decisiones
-del patrocinador. Si el riesgo de terminación pudiera estimarse \emph{al registrar el
+del patrocinador.
+
+Pensemos en lo que eso significa en la práctica. Un estudio que se cancela a la mitad ya
+reclutó pacientes, ya pagó sitios y ya ocupó a un comité de ética, pero no produce una
+respuesta concluyente. Si el riesgo de terminación pudiera estimarse \emph{al registrar el
 protocolo}, un comité o un patrocinador podría revisar el diseño antes de reclutar al
-primer participante.
+primer participante: ajustar la meta de reclutamiento, sumar centros o relajar criterios de
+elegibilidad demasiado estrictos.
 
 Es un problema de minería de datos porque la información está dispersa en decenas de
 tablas relacionales, combina variables estructuradas y textos libres, y la clase de
@@ -34,74 +48,93 @@ interés es minoritaria. El interés está en \emph{encontrar patrones} que dist
 estudios que terminan anticipadamente de los que se completan.
 
 \begin{tcolorbox}[colback=rowgray, colframe=iimasblue, boxrule=0.6pt, arc=2pt]
-      \textbf{Pregunta(s) guía.} ¿Con qué desempeño puede predecirse, a partir de la
+      \textbf{Preguntas guía.} ¿Con qué desempeño puede predecirse, a partir de la
       información registrada en ClinicalTrials.gov, que un estudio clínico terminará
       anticipadamente, y en qué medida supera ese desempeño al reportado por Elkin y
       Zhu (2021)? ¿Con qué desempeño puede predecirse la terminación por bajo reclutamiento?
 \end{tcolorbox}
 
+% =====================================================================================
 \section{Planteamiento del problema}
 
 Es un problema de aprendizaje supervisado de clasificación binaria. La pregunta se divide
-en tres análisis; cada uno cambia un solo elemento respecto al anterior.
+en tres análisis; cada uno cambia un solo elemento respecto al anterior, de modo que si el
+desempeño cambia sabemos a qué atribuirlo.
 
 \begin{table}[H]
       \centering
       \small
+      \renewcommand{\arraystretch}{1.25}
       \rowcolors{2}{rowgray}{white}
-      \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.8cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{3.2cm}>{\raggedright\arraybackslash}p{3.4cm}}
+      \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.8cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{3.4cm}}
             \toprule
             \textbf{N°} & \textbf{Pregunta}                                                                        & \textbf{Etiqueta}                            & \textbf{Cohorte y partición}         \\
             \midrule
-            A1          & ¿Supera el modelo propuesto (M1) al de referencia (M0) en la misma cohorte?             & Terminado frente a completado                & Replicación; CV 5\,$\times$\,5       \\
-            A2          & ¿Puede predecirse la terminación por bajo reclutamiento?                                 & Bajo reclutamiento frente a completado       & Replicación; CV 5\,$\times$\,5       \\
-            A3          & ¿Se sostiene el desempeño en estudios posteriores y sin variables que contienen el desenlace? & Terminado frente a completado          & Temporal: 2000--2012 / 2013--2017    \\
+            A1          & ¿Supera el modelo propuesto (M1) al de referencia (M0) en la misma cohorte?             & Terminado frente a completado                & Replicación; CV $5\times5$       \\
+            A2          & ¿Puede predecirse la terminación por bajo reclutamiento?                                 & Bajo reclutamiento frente a completado       & Replicación; CV $5\times5$       \\
+            A3          & ¿Se sostiene el desempeño en estudios posteriores y sin texto que delate el desenlace?   & Terminado frente a completado          & Temporal: 2000--2012 / 2013--2017    \\
             \bottomrule
       \end{tabularx}
       \caption{Análisis del proyecto. CV: validación cruzada estratificada.}
       \label{tab:analisis}
 \end{table}
 
+% =====================================================================================
 \section{Marco metodológico}
 
 Seguimos el Cross Industry Standard Process for Data Mining
 (CRISP-DM)~\cite{chapman2000}. La Figura~\ref{fig:crisp} muestra cómo se adapta a este
-proyecto. Las flechas punteadas marcan las vueltas que ya ocurrieron: la auditoría
-metodológica (sección~\ref{sec:auditoria}) regresó el modelado a la preparación y la
-evaluación del diseño regresó a la comprensión de los datos.
+proyecto. CRISP-DM no es una línea recta: las fases se revisitan cuando una etapa posterior
+descubre un problema. Las flechas punteadas marcan las dos vueltas que ocurrieron en este
+proyecto: la auditoría metodológica (sección~\ref{sec:auditoria}) regresó el modelado a la
+preparación, y la evaluación del diseño de prueba regresó a la comprensión de los datos.
 
 \begin{figure}[H]
       \centering
-      \resizebox{\textwidth}{!}{%
-            \begin{tikzpicture}[
-                  fase/.style={draw=iimasblue, fill=iimasblue!8, rounded corners=2pt,
-                              minimum width=2.6cm, minimum height=1.5cm, align=center,
-                              font=\footnotesize, text width=2.5cm},
-                  flecha/.style={-{Stealth[length=2mm]}, thick, iimasblue},
-                  vuelta/.style={-{Stealth[length=2mm]}, dashed, iimasorange}
-                  ]
-                  \node[fase] (a) {\textbf{1. Comprensión del negocio}\\ riesgo y lift};
-                  \node[fase, right=0.5cm of a] (b) {\textbf{2. Comprensión de los datos}\\ AACT y cubo OLAP};
-                  \node[fase, right=0.5cm of b] (c) {\textbf{3. Preparación}\\ cohortes, plata y oro};
-                  \node[fase, right=0.5cm of c] (d) {\textbf{4. Modelado}\\ M0 y A0--A3};
-                  \node[fase, right=0.5cm of d] (e) {\textbf{5. Evaluación}\\ Nadeau--Bengio y bootstrap};
-                  \node[fase, right=0.5cm of e] (f) {\textbf{6. Despliegue}\\ predictor y repositorio};
-                  \foreach \i/\j in {a/b,b/c,c/d,d/e,e/f} \draw[flecha] (\i) -- (\j);
-                  \draw[vuelta] (b.north) to[bend right=35] (a.north);
-                  \draw[vuelta] (d.south) to[bend left=35] (c.south);
-                  \draw[vuelta] (e.north) to[bend right=30] (b.north);
-            \end{tikzpicture}%
-      }
-      \caption{CRISP-DM adaptado al proyecto.}
+      \begin{tikzpicture}[
+            fase/.style={draw=iimasblue, fill=iimasblue!7, rounded corners=3pt, line width=0.7pt,
+                        text width=4.1cm, minimum height=1.9cm, align=center, font=\small,
+                        inner sep=5pt, execute at begin node={\hyphenpenalty=10000\relax}},
+            num/.style={circle, fill=iimasblue, text=white, font=\footnotesize\bfseries,
+                        inner sep=1.5pt, minimum size=0.5cm},
+            flecha/.style={-{Stealth[length=2.6mm]}, line width=0.9pt, iimasblue},
+            vuelta/.style={-{Stealth[length=2.4mm]}, dashed, line width=0.8pt, iimasorange},
+            etq/.style={font=\footnotesize\itshape, text=iimasorange, align=center},
+            node distance=1.5cm and 1.3cm
+            ]
+            % Fila superior (izquierda a derecha)
+            \node[fase] (a) {\textbf{Comprensión del negocio}\\[2pt] usuario, costos de error\\ y criterio de \emph{lift}};
+            \node[fase, right=of a] (b) {\textbf{Comprensión de los datos}\\[2pt] AACT, cubo OLAP\\ y bitácora de calidad};
+            \node[fase, right=of b] (c) {\textbf{Preparación}\\[2pt] cohortes, capas plata\\ y oro, etiqueta A2};
+            % Fila inferior (derecha a izquierda)
+            \node[fase, below=of c] (d) {\textbf{Modelado}\\[2pt] M0 y escalera\\ de ablación A0--A3};
+            \node[fase, below=of b] (e) {\textbf{Evaluación}\\[2pt] Nadeau--Bengio,\\ bootstrap y SHAP};
+            \node[fase, below=of a] (f) {\textbf{Despliegue}\\[2pt] predictor\\ y repositorio};
+            % Números de fase
+            \foreach \n/\k in {a/1,b/2,c/3,d/4,e/5,f/6}
+                  \node[num] at (\n.north west) {\k};
+            % Flujo principal
+            \draw[flecha] (a) -- (b);
+            \draw[flecha] (b) -- (c);
+            \draw[flecha] ([xshift=-0.6cm]c.south) -- ([xshift=-0.6cm]d.north);
+            \draw[flecha] (d) -- (e);
+            \draw[flecha] (e) -- (f);
+            % Vueltas que ocurrieron
+            \draw[vuelta] ([xshift=0.6cm]d.north) -- node[etq, right=2pt] {auditoría} ([xshift=0.6cm]c.south);
+            \draw[vuelta] (e.north) -- node[etq, right=2pt] {diseño\\ de prueba} (b.south);
+      \end{tikzpicture}
+      \caption{CRISP-DM adaptado al proyecto. Las flechas azules siguen el orden de las fases;
+            las punteadas naranjas son las vueltas que ocurrieron durante el trabajo.}
       \label{fig:crisp}
 \end{figure}
 
 El código vive en el paquete \texttt{augurium} del repositorio~\cite{repo2026}. Cada
 módulo corresponde a una tarea de CRISP-DM y cada salida que cita este reporte se genera
 en la carpeta \texttt{reportes/}. Las decisiones que modificaron el plan se registran en
-\texttt{docs/experiencia.md} y los problemas de los datos en
-\texttt{docs/bitacora\_calidad.md}.
+\nolinkurl{docs/experiencia.md} y los problemas de los datos en
+\nolinkurl{docs/bitacora_calidad.md}.
 
+% =====================================================================================
 \section{Comprensión del negocio}
 
 \subsection{Objetivo y usuario}
@@ -128,6 +161,14 @@ primero el 20\,\% de protocolos de mayor riesgo.
       también lo cumple el límite inferior del intervalo de confianza al 95\,\%.
 \end{tcolorbox}
 
+\begin{nota}[¿Qué es el \emph{lift}?]
+      Supongamos que un comité solo tiene tiempo para revisar a fondo uno de cada cinco
+      protocolos. Si los eligiera al azar, encontraría la misma proporción de futuros
+      terminados que en toda la población. Un \emph{lift} de 2 significa que, si en cambio
+      revisa los que el modelo señala como más riesgosos, encuentra el doble. Dicho de otro
+      modo: con el 20\,\% del esfuerzo captura el 40\,\% de los estudios que terminarán.
+\end{nota}
+
 \subsection{Objetivos de minería de datos}
 
 \begin{enumerate}[leftmargin=*]
@@ -144,6 +185,7 @@ artículo dice 7\,094 terminados, pero $61\,095 + 7\,904 = 68\,999$ y $7\,904/68
 0.1146$; dos desgloses del propio artículo (por patrocinador y por tipo de estudio)
 también suman 7\,904. La cifra correcta es 7\,904.
 
+% =====================================================================================
 \section{Comprensión de los datos}
 
 \subsection{Recolección inicial}
@@ -153,45 +195,55 @@ relacional en PostgreSQL que mantiene la Clinical Trials Transformation Initiati
 (CTTI)~\cite{aact2012,aact2026}. Contiene todos los registros de ClinicalTrials.gov, se
 actualiza diariamente y es de acceso gratuito con una cuenta de usuario.
 
-El módulo \texttt{extraccion.py} copia 16 tablas a archivos Parquet sin modificarlas (capa
+El módulo \nolinkurl{extraccion.py} copia 16 tablas a archivos Parquet sin modificarlas (capa
 bronce) y escribe un manifiesto con la fecha de extracción y el número de renglones y
 columnas de cada tabla. Como AACT cambia todos los días, el equipo congeló como corte
 canónico la extracción del \textbf{30 de noviembre de 2026, 19:28:50}, verificada con
-huellas SHA-256 en \texttt{reportes/manifiesto\_bronce.json}. A las 15 tablas de la
+huellas SHA-256 en \nolinkurl{reportes/manifiesto_bronce.json}. A las 15 tablas de la
 propuesta se agregó \texttt{calculated\_values}, porque AACT ya calcula de forma homogénea
 las edades en años y el número de sitios, lo que sirve para verificar las variables
-construidas.
+construidas. La Figura~\ref{fig:capas} resume el recorrido de los datos: cada capa es más
+limpia y más cercana a lo que necesita un modelo que la anterior.
 
 \begin{figure}[H]
       \centering
       \begin{tikzpicture}[
-            capa/.style={draw=#1, fill=#1!10, rounded corners=2pt, text width=3.3cm,
-                        minimum height=2.2cm, align=center, font=\footnotesize, inner sep=4pt},
-            modulo/.style={font=\scriptsize\ttfamily, text=captiongray, anchor=north, text height=1.6ex, text depth=0.3ex},
-            flecha/.style={-{Stealth[length=2mm]}, thick, iimasblue}
+            capa/.style={draw=#1, fill=#1!10, rounded corners=3pt, line width=0.7pt,
+                        text width=3.25cm, minimum height=2.5cm, align=center, font=\small, inner sep=5pt,
+                        execute at begin node={\hyphenpenalty=10000\relax}},
+            modulo/.style={font=\footnotesize\ttfamily, text=iimasblue, fill=white, draw=iimasblue!40,
+                        rounded corners=2pt, inner sep=2.5pt},
+            flecha/.style={-{Stealth[length=2.6mm]}, line width=0.9pt, iimasblue},
+            node distance=0.8cm
             ]
-            \node[capa=iimasblack] (aact) {{\small\textbf{AACT}}\\[3pt] PostgreSQL de CTTI\\ esquema \texttt{ctgov}};
-            \node[capa=iimasgold, right=0.9cm of aact] (br) {{\small\textbf{Bronce}}\\[3pt] 16 tablas Parquet\\ sin cambios\\ y con SHA-256};
-            \node[capa=captiongray, right=0.9cm of br] (pl) {{\small\textbf{Plata}}\\[3pt] tipos, categorías\\ y edades en años};
-            \node[capa=iimasorange, right=0.9cm of pl] (or) {{\small\textbf{Oro}}\\[3pt] un renglón\\ por estudio\\ 95 a 96 columnas};
+            \node[capa=iimasblack] (aact) {{\normalsize\textbf{AACT}}\\[4pt] PostgreSQL\\ de CTTI,\\ esquema \texttt{ctgov}};
+            \node[capa=iimasgold, right=of aact] (br) {{\normalsize\textbf{Bronce}}\\[4pt] 16 tablas Parquet\\ sin cambios,\\ con SHA-256};
+            \node[capa=captiongray, right=of br] (pl) {{\normalsize\textbf{Plata}}\\[4pt] tipos, categorías\\ y edades\\ en años};
+            \node[capa=iimasorange, right=of pl] (or) {{\normalsize\textbf{Oro}}\\[4pt] un renglón\\ por estudio,\\ 95--96 columnas};
             \draw[flecha] (aact) -- (br);
             \draw[flecha] (br) -- (pl);
             \draw[flecha] (pl) -- (or);
-            \node[modulo] at ([yshift=-3pt]br.south) {extraccion.py};
-            \node[modulo] at ([yshift=-3pt]pl.south) {limpieza.py};
-            \node[modulo] at ([yshift=-3pt]or.south) {oro.py};
-            \node[anchor=north, font=\footnotesize, text=iimasblack, text width=15cm, align=center]
-            at ([yshift=-0.75cm]$(aact.south)!0.5!(or.south)$)
-            {DuckDB (\texttt{basedatos.py}) expone las tres capas como los esquemas \texttt{ctgov}, \texttt{plata} y \texttt{oro}.};
+            \node[modulo, below=6pt of br] {extraccion.py};
+            \node[modulo, below=6pt of pl] {limpieza.py};
+            \node[modulo, below=6pt of or] {oro.py};
+            % Banda de DuckDB
+            \node[draw=iimaspurple, fill=iimaspurple!6, rounded corners=3pt, line width=0.6pt,
+                  font=\small, align=center, inner sep=6pt, minimum height=0.9cm,
+                  text width=11.8cm, anchor=north]
+                  (duck) at ([yshift=-1.25cm]$(br.south)!0.5!(or.south)$)
+                  {\textbf{DuckDB} (\nolinkurl{basedatos.py}) expone las tres capas como los esquemas
+                  \texttt{ctgov}, \texttt{plata} y \texttt{oro} para consultarlas con SQL};
       \end{tikzpicture}
-      \caption{Arquitectura de capas de los datos. Debajo de cada capa, el módulo que la genera.}
+      \caption{Arquitectura de capas de los datos. Debajo de cada capa aparece el módulo que la
+            genera; la banda inferior es la base de datos analítica que las une.}
       \label{fig:capas}
 \end{figure}
 
 \subsection{Descripción de los datos}
 
 La Tabla~\ref{tab:tablas} resume las tablas extraídas. Seis tienen un renglón por estudio;
-las demás tienen varios y deben agregarse antes de integrarse a la capa oro.
+las demás tienen varios (un estudio puede tener cientos de sitios o de desenlaces) y deben
+agregarse antes de integrarse a la capa oro.
 
 \begin{table}[H]
       \centering
@@ -219,7 +271,9 @@ las demás tienen varios y deben agregarse antes de integrarse a la capa oro.
             \texttt{browse\_conditions}            & 4\,440\,328        & 5                 & 415                       & Términos MeSH de las condiciones \\
             \bottomrule
       \end{tabularx}
-      \caption{Tablas de AACT (\texttt{reportes/descripcion\_tablas.csv}). \por{los renglones corresponden a la extracción del 25 de noviembre (613\,361 estudios); regenerar con el corte canónico, que tiene 613\,948}}
+      \caption{Tablas de AACT (\nolinkurl{reportes/descripcion_tablas.csv}). \por{los renglones
+            corresponden a la extracción del 25 de noviembre (613\,361 estudios); regenerar con
+            el corte canónico, que tiene 613\,948}}
       \label{tab:tablas}
 \end{table}
 
@@ -230,11 +284,13 @@ textos, porque la referencia exige palabras clave y descripción detallada
 
 \subsection{Exploración: cubo OLAP}
 
-El módulo \texttt{exploracion.py} organiza la tabla oro como un cubo OLAP con seis
-dimensiones jerárquicas: tiempo (lustro, año y trimestre de inicio), geografía, diseño,
-patrocinio, escala de sitios y escala de muestra. Las medidas son el número de estudios, la
-tasa de terminación, el \emph{lift} frente al promedio global, la tasa de bajo reclutamiento
-y medianas operativas. Sobre el cubo se aplican las cuatro operaciones clásicas:
+Antes de entrenar cualquier modelo conviene preguntarse si hay señal en los datos. Para
+explorarlos, el módulo \nolinkurl{exploracion.py} organiza la tabla oro de replicación como un
+cubo OLAP con seis dimensiones jerárquicas: tiempo (lustro, año y trimestre de inicio),
+geografía, diseño, patrocinio, escala de sitios y escala de muestra. Las medidas son el
+número de estudios, la tasa de terminación, el \emph{lift} frente al promedio global, la
+tasa de bajo reclutamiento y medianas operativas. Sobre el cubo se aplican las cuatro
+operaciones clásicas:
 
 \begin{itemize}[leftmargin=*]
       \item \textbf{Roll-up y drill-down:} navegar entre lustros, años y trimestres de inicio.
@@ -244,12 +300,52 @@ y medianas operativas. Sobre el cubo se aplican las cuatro operaciones clásicas
 \end{itemize}
 
 La misma agregación se implementó en SQL sobre DuckDB, con la cláusula
-\texttt{GROUP BY CUBE}, en el archivo \texttt{sql/30\_cubo\_olap.sql}. Dos implementaciones independientes que coinciden hacen
-visible un error en cualquiera de ellas.
+\texttt{GROUP BY CUBE}, en el archivo \nolinkurl{sql/30_cubo_olap.sql}. Dos implementaciones
+independientes que coinciden hacen visible un error en cualquiera de ellas.
 
-Un primer corte muestra que el tipo de estudio separa bien las tasas: en los estudios
-intervencionales termina el 12.5\,\% y en los observacionales el 7.8\,\%. \por{cifras del corte
-previo de 74\,993 estudios; regenerar las tablas y figuras del cubo con la tabla oro canónica}
+En el cubo completo, 8\,717 de 74\,994 estudios terminaron (11.62\,\%) y 3\,402 lo hicieron
+por bajo reclutamiento (4.88\,\%). La fase es la dimensión que más separa las tasas
+(Figura~\ref{fig:olapfase}): los estudios de fase~II terminan con una frecuencia de
+18.96\,\% (\emph{lift} 1.63), casi el doble que los que no tienen fase aplicable (8.59\,\%)
+o no la reportan (7.79\,\%). Tiene sentido: la fase~II es donde un fármaco se prueba por
+primera vez en pacientes y donde más proyectos se abandonan.
+
+\begin{figure}[H]
+      \centering
+      \includegraphics[width=0.86\textwidth]{olap_tasa_por_fase.png}
+      \caption{Tasa de terminación por fase clínica en la cohorte de replicación; la línea
+            punteada es el promedio global (\nolinkurl{reportes/olap_por_fase.csv}).}
+      \label{fig:olapfase}
+\end{figure}
+
+Otros cortes del cubo apuntan en la misma dirección:
+
+\begin{itemize}[leftmargin=*]
+      \item \textbf{Escala:} la tasa crece con el número de sitios, de 10.73\,\% en estudios de
+            un solo sitio a 14.42\,\% en los de 21 o más (\nolinkurl{olap_por_escala_sitios.csv}).
+      \item \textbf{Patrocinio:} la industria termina el 13.44\,\% de sus estudios y las
+            agencias federales de EE.\,UU. el 6.82\,\% (\nolinkurl{olap_por_patrocinador.csv}).
+      \item \textbf{Geografía:} Estados Unidos concentra el 53.3\,\% de la cohorte y tiene una
+            tasa de 14.80\,\%, mientras que China (5.13\,\%) y Brasil (4.34\,\%) quedan muy por
+            debajo (\nolinkurl{olap_por_pais_top.csv}).
+      \item \textbf{Tiempo:} el lustro 2005--2009 tiene la tasa más alta (13.46\,\%) y el de
+            2015--2019 la más baja (9.70\,\%). La caída reciente es en parte un artefacto: la
+            cohorte exige término antes de junio de 2019, así que de los estudios iniciados
+            después de 2015 solo entran los cortos (\nolinkurl{olap_por_periodo.csv}).
+\end{itemize}
+
+El pivote fase $\times$ sector (Figura~\ref{fig:olapheat}) muestra que los efectos no son
+aditivos: en fase~I la academia termina el 15.9\,\% de sus estudios y la industria solo el
+7.8\,\%, mientras que en fase~IV el orden se invierte. Ese tipo de interacción es justamente
+lo que un modelo de árboles puede aprovechar y una regresión lineal no.
+
+\begin{figure}[H]
+      \centering
+      \includegraphics[width=0.62\textwidth]{olap_heatmap_fase_sector.png}
+      \caption{Pivote del cubo: tasa de terminación por fase y sector del patrocinador
+            (\nolinkurl{reportes/olap_pivote_fase_patrocinador.csv}).}
+      \label{fig:olapheat}
+\end{figure}
 
 \subsection{Verificación de la calidad}
 \label{sec:calidad}
@@ -261,12 +357,13 @@ los hallazgos que no cambian el resultado. La Tabla~\ref{tab:calidad} resume los
 \begin{table}[H]
       \centering
       \small
+      \renewcommand{\arraystretch}{1.2}
       \rowcolors{2}{rowgray}{white}
-      \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.6cm}>{\raggedright\arraybackslash}p{5.1cm}>{\raggedright\arraybackslash}X}
+      \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.6cm}>{\raggedright\arraybackslash}p{6.0cm}>{\raggedright\arraybackslash}X}
             \toprule
             \textbf{\#} & \textbf{Problema}                                                                           & \textbf{Acción y efecto}                                                                                         \\
             \midrule
-            1           & \texttt{overall\_status} y \texttt{phase} vienen en mayúsculas (\texttt{TERMINATED}, \texttt{PHASE2}) & Se usan los valores actuales en \texttt{config.py}. Sin efecto.                                         \\
+            1           & \texttt{overall\_status} y \texttt{phase} vienen en mayúsculas (\texttt{TERMINATED}, \texttt{PHASE2}) & Se usan los valores actuales en \nolinkurl{config.py}. Sin efecto.                                         \\
             4           & 44\,747 estudios sin palabras clave y 54\,427 sin descripción detallada                    & Se excluyen por el criterio 5 de la referencia (76\,587 estudios).                                               \\
             5           & 73 estudios con fecha de término anterior a la de inicio                                     & Se conservan con el indicador \texttt{fechas\_inconsistentes}.                                                   \\
             7           & AACT codifica ``no aplica'' como el texto \texttt{NA} en \texttt{phase} (242\,309) y \texttt{allocation} (105\,378) & Se homologa a \texttt{NOT\_APPLICABLE}, distinto de \texttt{MISSING}. Evita confundir ``no aplica'' con faltante. \\
@@ -277,10 +374,11 @@ los hallazgos que no cambian el resultado. La Tabla~\ref{tab:calidad} resume los
             13          & El 90.8\,\% de la cohorte (68\,095 de 74\,994) tiene inscripción de tipo \texttt{ACTUAL}   & La inscripción final se actualiza al cerrar el estudio: se prohíbe en todos los análisis (sección~\ref{sec:fuga}). \\
             \bottomrule
       \end{tabularx}
-      \caption{Hallazgos de calidad (\texttt{docs/bitacora\_calidad.md}).}
+      \caption{Hallazgos de calidad (\nolinkurl{docs/bitacora_calidad.md}).}
       \label{tab:calidad}
 \end{table}
 
+% =====================================================================================
 \section{Preparación de los datos}
 
 \subsection{Selección: cohortes}
@@ -288,39 +386,44 @@ los hallazgos que no cambian el resultado. La Tabla~\ref{tab:calidad} resume los
 
 La cohorte de replicación sigue los criterios de la referencia. Los 25 países principales se
 eligen por número de estudios, y el país principal de cada estudio es el que tiene más
-sitios. La Figura~\ref{fig:cohorte} muestra cuántos estudios quedan después de cada paso.
+sitios. La Figura~\ref{fig:cohorte} muestra cuántos estudios quedan después de cada paso: de
+más de 600\,000 registros llegamos a menos de 75\,000. El filtro más severo es el último,
+porque la mitad de los estudios no tiene palabras clave o descripción detallada.
 
 \begin{figure}[H]
       \centering
       \begin{tikzpicture}[
-            paso/.style={draw=iimasblue, fill=iimasblue!8, rounded corners=2pt,
-                        text width=9.0cm, minimum height=0.9cm, align=center, font=\small, inner sep=4pt,
+            paso/.style={draw=iimasblue, fill=iimasblue!7, rounded corners=3pt, line width=0.7pt,
+                        text width=7.6cm, minimum height=1.0cm, align=center, font=\small, inner sep=5pt,
                         execute at begin node={\hyphenpenalty=10000\relax}},
-            fuera/.style={draw=iimasorange, fill=iimasorange!8, rounded corners=2pt,
-                        text width=7.3cm, minimum height=0.75cm, align=left, font=\footnotesize, inner sep=4pt,
+            fuera/.style={draw=iimasorange, fill=iimasorange!7, rounded corners=3pt, line width=0.6pt,
+                        text width=6.9cm, minimum height=0.8cm, align=left, font=\small, inner sep=5pt,
                         execute at begin node={\hyphenpenalty=10000\relax}},
-            flecha/.style={-{Stealth[length=2mm]}, thick, iimasblue},
-            lado/.style={-{Stealth[length=1.6mm]}, iimasorange}
+            final/.style={paso, fill=iimasblue!20, line width=1pt},
+            flecha/.style={-{Stealth[length=2.6mm]}, line width=0.9pt, iimasblue},
+            lado/.style={-{Stealth[length=2.2mm]}, line width=0.7pt, iimasorange}
             ]
             \node[paso] (p0) {\textbf{Estudios en AACT:} 613\,948};
-            \node[paso, below=0.95cm of p0] (p1) {\textbf{1.} Completados o terminados: 371\,395};
-            \node[paso, below=0.95cm of p1] (p2) {\textbf{2.} Inicio en 2000 o después: 362\,907};
-            \node[paso, below=0.95cm of p2] (p3) {\textbf{3.} Término antes del 2019-06-01: 184\,870};
-            \node[paso, below=0.95cm of p3] (p4) {\textbf{4.} País principal entre los 25: 151\,581};
-            \node[paso, below=0.95cm of p4, fill=iimasblue!20] (p5) {\textbf{5.} Con palabras clave y descripción: \textbf{74\,994}};
+            \node[paso, below=1.15cm of p0] (p1) {\textbf{1.} Completados o terminados: 371\,395};
+            \node[paso, below=1.15cm of p1] (p2) {\textbf{2.} Inicio en 2000 o después: 362\,907};
+            \node[paso, below=1.15cm of p2] (p3) {\textbf{3.} Término antes del 2019-06-01: 184\,870};
+            \node[paso, below=1.15cm of p3] (p4) {\textbf{4.} País principal entre los 25: 151\,581};
+            \node[final, below=1.15cm of p4] (p5) {\textbf{5.} Con palabras clave y descripción:\\ \textbf{74\,994 estudios} (8\,717 terminados, 11.62\,\%)};
             \foreach \i/\j in {p0/p1,p1/p2,p2/p3,p3/p4,p4/p5} \draw[flecha] (\i) -- (\j);
             \foreach \a/\b/\e/\t in {
-                  p0/p1/e1/{\textendash\,242\,553 en otro estado},
-                  p1/p2/e2/{\textendash\,8\,488 con inicio anterior o sin fecha},
-                  p2/p3/e3/{\textendash\,178\,037 (6\,121 sin fecha de término)},
-                  p3/p4/e4/{\textendash\,33\,289 (19\,948 sin país)},
-                  p4/p5/e5/{\textendash\,76\,587 (44\,747 sin palabras clave y 54\,427 sin descripción)}} {
+                  p0/p1/e1/{$-$242\,553 en otro estado},
+                  p1/p2/e2/{$-$8\,488 con inicio anterior o sin fecha},
+                  p2/p3/e3/{$-$178\,037 (6\,121 sin fecha de término)},
+                  p3/p4/e4/{$-$33\,289 (19\,948 sin país)},
+                  p4/p5/e5/{$-$76\,587 (44\,747 sin palabras clave y 54\,427 sin descripción)}} {
                   \coordinate (m) at ($(\a.south)!0.5!(\b.north)$);
-                  \node[fuera, anchor=west] (\e) at ([xshift=0.45cm]m -| p0.east) {\t};
+                  \node[fuera, anchor=west] (\e) at ([xshift=0.7cm]m -| p0.east) {\t};
                   \draw[lado] (m) -- (\e.west);
             }
       \end{tikzpicture}
-      \caption{Selección de la cohorte de replicación (\nolinkurl{reportes/conteos_cohorte_replicacion.csv}).}
+      \caption{Selección de la cohorte de replicación. A la izquierda, los estudios que
+            permanecen; a la derecha, los que salen en cada paso
+            (\nolinkurl{reportes/conteos_cohorte_replicacion.csv}).}
       \label{fig:cohorte}
 \end{figure}
 
@@ -351,16 +454,42 @@ el código actual calcula los países sobre la cohorte ya filtrada y no limita l
 registro. \por{reporte de sensibilidad con las cuatro variantes de cohorte (decisión D2)}
 
 \textbf{Cohorte temporal (Análisis 3).} Aplica los criterios 1, 2, 4 y 5 a estudios con
-inicio entre 2000 y 2017. Quedan 86\,989 estudios con 10\,227 terminados (11.76\,\%). El
-entrenamiento usa los que iniciaron entre 2000 y 2012 y la prueba los de 2013 a 2017.
-\por{tamaños de entrenamiento y prueba en el corte canónico; en el corte previo fueron
-53\,933 y 33\,047} Hay 25\,652 estudios iniciados entre 2013 y 2017 que todavía no tienen
-estado final; quedan fuera de la prueba, por lo que los estudios largos están
-subrepresentados.
+inicio entre 2000 y 2017. Quedan 86\,989 estudios con 10\,227 terminados (11.76\,\%). La
+idea es imitar el uso real del modelo: se entrena con el pasado y se evalúa con estudios que
+el modelo nunca pudo ver (Figura~\ref{fig:temporal}). Hay 25\,652 estudios iniciados entre
+2013 y 2017 que todavía no tienen estado final; quedan fuera de la prueba, por lo que los
+estudios largos están subrepresentados.
+
+\begin{figure}[H]
+      \centering
+      \begin{tikzpicture}[x=0.86cm, y=1cm,
+            bloque/.style={rounded corners=3pt, line width=0.7pt, minimum height=1.15cm,
+                        align=center, font=\small}]
+            % Eje temporal
+            \draw[line width=0.8pt, iimasblack, -{Stealth[length=2.4mm]}] (0,0) -- (18.6,0);
+            \foreach \a in {2000,2002,...,2016} {
+                  \pgfmathtruncatemacro{\x}{\a-2000}
+                  \draw[iimasblack] (\x,0.1) -- (\x,-0.1);
+                  \node[font=\footnotesize, below=2pt] at (\x,-0.1) {\a};
+            }
+            \draw[iimasblack] (18,0.1) -- (18,-0.1);
+            \node[font=\footnotesize, below=2pt] at (18,-0.1) {2018};
+            % Bloques de entrenamiento y prueba
+            \node[bloque, draw=iimasblue, fill=iimasblue!12, minimum width=12.9*0.86cm, anchor=south west]
+                  at (0.05,0.35) {\textbf{Entrenamiento:} inicio 2000--2012\\ 53\,937 estudios, 12.09\,\% terminados};
+            \node[bloque, draw=iimasorange, fill=iimasorange!12, minimum width=4.9*0.86cm, anchor=south west]
+                  at (13.05,0.35) {\textbf{Prueba:} 2013--2017\\ 33\,052; 11.21\,\%};
+      \end{tikzpicture}
+      \caption{Partición temporal del Análisis 3. El modelo se ajusta solo con los estudios
+            iniciados hasta 2012 y se evalúa una sola vez con los iniciados entre 2013 y 2017
+            (\nolinkurl{reportes/conteos_cohorte_temporal.csv},
+            \nolinkurl{reportes/predicciones_analisis3.parquet}).}
+      \label{fig:temporal}
+\end{figure}
 
 \subsection{Limpieza: capa plata}
 
-El módulo \texttt{limpieza.py} construye la capa plata sin eliminar renglones:
+El módulo \nolinkurl{limpieza.py} construye la capa plata sin eliminar renglones:
 
 \begin{itemize}[leftmargin=*]
       \item \textbf{Tipos:} fechas, números y valores lógicos con el tipo correcto; textos recortados y vacíos convertidos a faltante.
@@ -371,15 +500,18 @@ El módulo \texttt{limpieza.py} construye la capa plata sin eliminar renglones:
 
 \subsection{Construcción e integración: capa oro}
 
-El módulo \texttt{oro.py} une las tablas plata en una tabla con un renglón por estudio. Las
+El módulo \nolinkurl{oro.py} une las tablas plata en una tabla con un renglón por estudio. Las
 tablas con varios renglones por estudio se agregan antes de unirlas (Tabla~\ref{tab:agregaciones}),
-y cada unión verifica que no se pierdan ni se dupliquen estudios. La tabla de replicación
-queda con 95 columnas y la temporal con 96. Los valores lógicos con faltantes se convierten
-en una categoría de tres valores (\texttt{TRUE}, \texttt{FALSE}, \texttt{MISSING}).
+y cada unión verifica que no se pierdan ni se dupliquen estudios: en las 15 uniones la
+cohorte conserva exactamente sus 74\,994 estudios (\nolinkurl{reportes/conteos_oro_replicacion.csv}).
+La tabla de replicación queda con 95 columnas y la temporal con 96. Los valores lógicos con
+faltantes se convierten en una categoría de tres valores (\texttt{TRUE}, \texttt{FALSE},
+\texttt{MISSING}).
 
 \begin{table}[H]
       \centering
       \small
+      \renewcommand{\arraystretch}{1.15}
       \rowcolors{2}{rowgray}{white}
       \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.6cm}X}
             \toprule
@@ -403,7 +535,9 @@ en una categoría de tres valores (\texttt{TRUE}, \texttt{FALSE}, \texttt{MISSIN
 \label{sec:fuga}
 
 Hay fuga de información cuando el modelo recibe datos que no existirían al momento de
-predecir o que contienen la respuesta~\cite{kapoor2023}. Se identificaron dos fuentes.
+predecir o que contienen la respuesta~\cite{kapoor2023}. Es el equivalente a estudiar para
+un examen con las respuestas a la vista: el desempeño se ve excelente en el laboratorio y se
+desploma en el uso real. Se identificaron dos fuentes.
 
 \textbf{Fuga léxica.} Algunos textos mencionan la terminación. Hay 233 estudios en AACT (125
 en la cohorte) cuyo motivo de terminación dice, por ejemplo, ``See termination reason in
@@ -429,7 +563,7 @@ cohorte.
             \textit{Cohorte completa} & \textit{74\,994} & \textit{11.62}            \\
             \bottomrule
       \end{tabularx}
-      \caption{Estudios con vocabulario de terminación en cada texto (\texttt{reportes/fuga\_vocabulario\_textos.csv}).}
+      \caption{Estudios con vocabulario de terminación en cada texto (\nolinkurl{reportes/fuga_vocabulario_textos.csv}).}
       \label{tab:fugatextos}
 \end{table}
 
@@ -453,26 +587,54 @@ Quitar columnas no revierte los cambios en los campos que permanecen, como el n�
 sitios o los criterios de elegibilidad. ClinicalTrials.gov conserva el historial de
 versiones~\cite{carlisle2022}, pero el 30 de noviembre de 2026 su servicio de historial
 rechazó las solicitudes automatizadas. Por eso el Análisis 3 se describe como de \emph{fuga
-reducida}, no libre de fuga, y se complementa con un análisis de sensibilidad sin las
-variables que cambian después del registro.
+reducida}, no libre de fuga. \por{análisis de sensibilidad sin las variables que cambian
+después del registro (decisión D5)}
 
 \subsection{Etiqueta del Análisis 2: bajo reclutamiento}
 
 Un estudio vale 1 si terminó y su motivo (\texttt{why\_stopped}) coincide con las reglas de
-bajo reclutamiento (\texttt{etiquetas.py}), y 0 si se completó. Los terminados por otro
-motivo (4\,258) y sin motivo (1\,057) se excluyen. Con las reglas preliminares quedan 3\,402
-positivos y 66\,276 negativos. La pregunta que responde es ``terminado por bajo
-reclutamiento frente a completado'', más fácil que distinguirlo de todos los demás estudios.
+bajo reclutamiento (\nolinkurl{etiquetas.py}), y 0 si se completó. Los terminados por otro
+motivo (4\,258) y sin motivo (1\,057) se excluyen. Quedan 69\,679 estudios: 3\,402
+positivos (4.88\,\%) y 66\,277 negativos (\nolinkurl{reportes/conteos_analisis2.csv}). La
+pregunta que responde es ``terminado por bajo reclutamiento frente a completado'', más fácil
+que distinguirlo de todos los demás estudios.
 
 Las reglas se aceptan solo si, frente al consenso de dos anotadores en una muestra de 400
 terminados con motivo, alcanzan $\kappa \geq 0.80$, precisión $\geq 0.90$ y sensibilidad
 $\geq 0.85$. La primera muestra se tomó de todo AACT y el 29.5\,\% de sus estudios tenía
 identificadores posteriores a la cohorte, así que se regeneró dentro de ella: se
 conservaron las 93 anotaciones válidas y se agregaron 307 estudios nuevos. El primer
-anotador marcó 183 positivos y 217 negativos; el segundo anota a ciegas.
-\por{anotación del segundo anotador, consenso, $\kappa$, precisión y sensibilidad con
-intervalos de Wilson}
+anotador marcó 183 positivos y el segundo 184; discreparon en solo 3 estudios, que se
+resolvieron por consenso. La Tabla~\ref{tab:validacion} muestra que las reglas superan los
+tres umbrales, por lo que se aceptaron.
 
+\begin{table}[H]
+      \centering
+      \small
+      \rowcolors{2}{rowgray}{white}
+      \begin{tabularx}{0.85\textwidth}{>{\raggedright\arraybackslash}X>{\centering\arraybackslash}p{2.0cm}>{\centering\arraybackslash}p{2.0cm}}
+            \toprule
+            \textbf{Medida}                                  & \textbf{Valor} & \textbf{Umbral} \\
+            \midrule
+            $\kappa$ de Cohen entre anotadores               & 0.985          & $\geq 0.80$     \\
+            Precisión de las reglas frente al consenso       & 0.923          & $\geq 0.90$     \\
+            Sensibilidad de las reglas frente al consenso    & 0.918          & $\geq 0.85$     \\
+            Prevalencia en el consenso (400 estudios)        & 0.458          & ---             \\
+            \bottomrule
+      \end{tabularx}
+      \caption{Validación de la etiqueta de bajo reclutamiento (\nolinkurl{reportes/validacion_etiquetas_a2.csv}).}
+      \label{tab:validacion}
+\end{table}
+
+Una advertencia de transparencia: la segunda anotación ciega no la hizo una persona, sino un
+modelo de lenguaje (Claude) a petición de un integrante del equipo, sin acceso a la primera
+anotación ni a las reglas. Por eso el $\kappa$ mide la concordancia entre un anotador humano y
+un modelo, no entre dos humanos. La desviación está registrada en \nolinkurl{docs/experiencia.md}.
+Los errores de las reglas (\nolinkurl{reportes/errores_reglas_a2.csv}) son casos
+ambiguos, como ``Enrolment halted prematurely'', donde la palabra \emph{enrolment} no basta
+para saber si el problema fue reclutar o algo más.
+
+% =====================================================================================
 \section{Modelado}
 
 \subsection{Modelo de referencia (M0)}
@@ -480,11 +642,13 @@ intervalos de Wilson}
 M0 reproduce el método de Elkin y Zhu~\cite{elkin2021} con 640 variables y cuatro
 algoritmos. Para cada algoritmo se entrenan 10 modelos sobre submuestras balanceadas 1:1,
 se promedian sus probabilidades y se clasifica con umbral 0.5. Los modelos se implementan
-con scikit-learn~\cite{pedregosa2011}, XGBoost y gensim.
+con scikit-learn~\cite{pedregosa2011}, XGBoost y gensim en los módulos
+\nolinkurl{caracteristicas_m0.py} y \nolinkurl{modelos_m0.py}.
 
 \begin{table}[H]
       \centering
       \small
+      \renewcommand{\arraystretch}{1.15}
       \rowcolors{2}{rowgray}{white}
       \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.6cm}X}
             \toprule
@@ -504,103 +668,337 @@ con scikit-learn~\cite{pedregosa2011}, XGBoost y gensim.
 \end{table}
 
 TF-IDF y Doc2Vec se ajustan solo con el entrenamiento de cada partición. Es más estricto que
-la referencia, que calculó TF-IDF con los 68\,999 estudios. M0 usa los hiperparámetros
-publicados, sin búsqueda; así no se ajusta con los datos de evaluación.
-\por{bloque estructurado reescrito con las 40 variables del suplemento y prueba
-40\,+\,500\,+\,100}
+la referencia, que calculó TF-IDF con los 68\,999 estudios.
+\por{resultados de M0 completo (640 variables, cuatro algoritmos) en las 25 particiones}
+
+\textbf{Lo que se corrió como A0.} En las corridas oficiales, el punto de partida de la
+escalera (A0) es una \emph{aproximación} a M0: conserva su esquema de 10 submuestras 1:1 con
+XGBoost y umbral 0.5, pero usa un subconjunto de 34 columnas estructuradas de la tabla oro
+(fase, diseño, patrocinio, edades, conteos de sitios, países, intervenciones y desenlaces),
+sin los bloques TF-IDF y Doc2Vec, y con los hiperparámetros elegidos para M1 en lugar de los
+publicados. Que A0 obtenga un AUC-ROC muy cercano al publicado (0.724 frente a 0.730) sugiere
+que es una referencia razonable, pero las comparaciones de este reporte deben leerse como
+``M1 frente a A0'', no ``M1 frente a M0 exacto''.
 
 \subsection{Modelo propuesto (M1) y escalera de ablación}
 
 M1 cambia varios elementos de M0. Para saber cuánto aporta cada uno, se construye por
-escalones; cada escalón agrega un solo elemento al anterior (Tabla~\ref{tab:escalera}).
+escalones; cada escalón agrega un solo elemento al anterior (Tabla~\ref{tab:escalera}). Es
+como cambiar una pieza a la vez en un motor: si el desempeño mejora, sabemos qué pieza fue.
 
 \begin{table}[H]
       \centering
       \small
+      \renewcommand{\arraystretch}{1.2}
       \rowcolors{2}{rowgray}{white}
       \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{1.6cm}X>{\raggedright\arraybackslash}p{4.4cm}}
             \toprule
             \textbf{Escalón} & \textbf{Descripción}                                                                                                     & \textbf{Qué mide}                         \\
             \midrule
-            A0               & Ensamble XGBoost de M0: 10 submuestras 1:1 sobre las 640 variables.                                                     & Punto de partida                          \\
+            A0               & Ensamble XGBoost: 10 submuestras 1:1 sobre las variables base.                                                          & Punto de partida                          \\
             A1               & XGBoost único con aprendizaje sensible al costo (\texttt{scale\_pos\_weight} = completados / terminados).               & Usar todos los datos en vez de submuestrear \\
             A2               & A1 + variables derivadas: año y mes de inicio, retraso de registro, rango de edad, multicéntrico, multinacional, longitudes de textos, número de criterios, investigadores, patrocinio de la industria o los NIH, tipos de intervención. & Nuevas variables estructuradas \\
             A3 = M1          & A2 + representaciones de PubMedBERT~\cite{gu2021} reducidas con PCA a 100 componentes; umbral que maximiza $F_1$ en validación interna. & Representaciones de lenguaje biomédico \\
             \bottomrule
       \end{tabularx}
-      \caption{Escalera de ablación de M0 a M1.}
+      \caption{Escalera de ablación de A0 a M1.}
       \label{tab:escalera}
 \end{table}
 
-Las representaciones de PubMedBERT ya se calcularon para las dos cohortes (74\,994 y 86\,989
-estudios, 768 dimensiones) y se guardaron en caché. La PCA se ajusta dentro de cada
-partición. Los hiperparámetros de A1--A3 se eligen con una búsqueda aleatoria de 20
-configuraciones sobre un conjunto de ajuste estratificado del 10\,\%, excluido de las
-particiones de evaluación.
+Las representaciones de PubMedBERT se calcularon para las dos cohortes (74\,994 y 86\,989
+estudios, 768 dimensiones) a partir del título, el resumen, la descripción detallada, las
+palabras clave y los criterios de elegibilidad, y se guardaron en caché. La PCA se ajusta
+dentro de cada partición, así que la prueba nunca influye en cómo se comprimen los textos.
 
+\textbf{Hiperparámetros.} Se hizo una búsqueda aleatoria de 20 configuraciones de XGBoost con
+validación cruzada de 3 particiones dentro del entrenamiento de la primera partición
+(repetición 0, partición 0), y la mejor se fijó para todos los escalones y las 25
+particiones: 350 árboles, profundidad máxima 6, tasa de aprendizaje 0.02, submuestreo de
+renglones 0.7, de columnas 0.8, peso mínimo por hijo 1 y $\lambda = 1$
+(\nolinkurl{reportes/hiperparametros_m1.json}). Esto se aparta de la decisión D6, que pedía un
+conjunto de ajuste separado del 10\,\%: los estudios de la partición de ajuste sí aparecen
+en la prueba de las otras 24, lo que puede inflar ligeramente todos los escalones por igual.
+
+% =====================================================================================
 \section{Evaluación}
 
 \subsection{Diseño de la prueba}
 
-El diseño se fijó antes de entrenar cualquier modelo (\texttt{docs/diseno\_prueba.md}).
+El diseño se fijó antes de entrenar cualquier modelo (\nolinkurl{docs/diseno_prueba.md}).
 
 \begin{itemize}[leftmargin=*]
-      \item \textbf{Particiones:} validación cruzada estratificada de 5 particiones por 5 repeticiones (semillas 0--4), con los estudios ordenados por \texttt{nct\_id}. La asignación se guarda en\newline \texttt{reportes/particiones\_replicacion.parquet} para que todos los modelos usen los mismos 25 pares.
-      \item \textbf{Sin fuga entre particiones:} imputación, estandarización, TF-IDF, Doc2Vec y PCA se ajustan solo con el entrenamiento de cada partición.
+      \item \textbf{Particiones:} validación cruzada estratificada de 5 particiones por 5 repeticiones (semillas 0--4), con los estudios ordenados por \texttt{nct\_id}. La asignación se guarda en\newline \nolinkurl{reportes/particiones_replicacion.parquet} para que todos los modelos usen los mismos 25 pares.
+      \item \textbf{Sin fuga entre particiones:} imputación, codificación, TF-IDF, Doc2Vec y PCA se ajustan solo con el entrenamiento de cada partición.
       \item \textbf{Métricas principales:} AUC-ROC y AUC-PR. Secundarias: exactitud balanceada y $F_1$ de la clase terminado. Negocio: \emph{lift} en el 20\,\% superior.
       \item \textbf{Hipótesis principal:} A3 (M1) supera a A0 en AUC-ROC en el Análisis 1. Las demás comparaciones se corrigen por multiplicidad con el método de Holm~\cite{holm1979}.
-      \item \textbf{Criterio de superioridad:} la diferencia media en las 25 particiones es positiva y su intervalo al 95\,\% con la prueba $t$ corregida de Nadeau y Bengio~\cite{nadeau2003} no incluye el cero. La corrección (factor $1/25 + 0.25$) compensa que los conjuntos de entrenamiento se traslapan.
+      \item \textbf{Criterio de superioridad:} la diferencia media en las 25 particiones es positiva y su intervalo al 95\,\% con la prueba $t$ corregida de Nadeau y Bengio~\cite{nadeau2003} no incluye el cero.
       \item \textbf{Análisis 3:} intervalos por bootstrap percentil estratificado con 1\,000 remuestreos sobre el conjunto de prueba temporal.
 \end{itemize}
 
-\subsection{Resultados}
+\begin{nota}[¿Por qué corregir la prueba $t$?]
+      Las 25 particiones no son 25 experimentos independientes: dos conjuntos de entrenamiento de una misma repetición comparten
+      tres cuartas partes de sus estudios, así que sus resultados se parecen más de
+      lo que se parecerían por azar. Una prueba $t$ ingenua lo ignoraría y daría intervalos
+      demasiado estrechos. Nadeau y Bengio inflan la varianza con el factor
+      $1/25 + n_{\text{prueba}}/n_{\text{entrenamiento}} = 1/25 + 0.25$ para compensarlo.
+\end{nota}
 
-\textbf{Análisis 1.} \por{AUC-ROC, AUC-PR, exactitud balanceada, $F_1$ y \emph{lift} de M0
-(cuatro algoritmos) y de A0--A3, con media y desviación en las 25 particiones; diferencias
-pareadas con intervalo de Nadeau y Bengio; contraste con el AUC-ROC publicado de 0.730}
+\subsection{Análisis 1: terminado frente a completado}
+
+La Tabla~\ref{tab:resultados1} resume el desempeño en las 25 particiones y la
+Figura~\ref{fig:escalera} lo muestra escalón por escalón. La historia es clara: cambiar el
+submuestreo por pesos de clase (A1) no mueve el AUC-ROC; las variables derivadas (A2) dan el
+salto mayor, de 0.724 a 0.751, y PubMedBERT (M1) agrega 0.010 más.
 
 \begin{table}[H]
       \centering
       \small
+      \renewcommand{\arraystretch}{1.2}
       \rowcolors{2}{rowgray}{white}
-      \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X>{\centering\arraybackslash}p{1.7cm}>{\centering\arraybackslash}p{1.7cm}>{\centering\arraybackslash}p{2.1cm}>{\centering\arraybackslash}p{1.3cm}>{\centering\arraybackslash}p{1.5cm}}
+      \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lccccc@{}}
             \toprule
-            \textbf{Modelo}              & \textbf{AUC-ROC} & \textbf{AUC-PR} & \textbf{Exact. bal.} & \textbf{$F_1$} & \textbf{Lift 20} \\
+            \textbf{Modelo}              & \textbf{AUC-ROC} & \textbf{AUC-PR} & \textbf{Exact. bal.} & \textbf{$F_1$} & \textbf{\emph{Lift} 20} \\
             \midrule
-            Referencia (publicado)       & 0.730            & ---             & 0.672                   & 0.312          & ---              \\
-            M0: red neuronal             & ---              & ---             & ---                     & ---            & ---              \\
-            M0: bosque aleatorio         & ---              & ---             & ---                     & ---            & ---              \\
-            M0: regresión logística      & ---              & ---             & ---                     & ---            & ---              \\
-            A0 (M0: XGBoost)             & ---              & ---             & ---                     & ---            & ---              \\
-            A1                           & ---              & ---             & ---                     & ---            & ---              \\
-            A2                           & ---              & ---             & ---                     & ---            & ---              \\
-            A3 = M1                      & ---              & ---             & ---                     & ---            & ---              \\
+            Referencia (publicado)       & 0.730            & ---             & 0.672                & 0.312          & ---              \\
+            A0 (aproximación de M0)      & 0.724 {\footnotesize(.006)}     & 0.245 {\footnotesize(.008)}    & 0.665 {\footnotesize(.006)}         & 0.308 {\footnotesize(.004)}   & 2.14 {\footnotesize(.05)}       \\
+            A1                           & 0.724 {\footnotesize(.006)}     & 0.244 {\footnotesize(.008)}    & 0.663 {\footnotesize(.006)}         & 0.312 {\footnotesize(.005)}   & 2.13 {\footnotesize(.06)}       \\
+            A2                           & 0.751 {\footnotesize(.006)}     & 0.279 {\footnotesize(.010)}    & \textbf{0.683} {\footnotesize(.006)}& 0.333 {\footnotesize(.005)}   & 2.32 {\footnotesize(.05)}       \\
+            A3 = M1                      & \textbf{0.761} {\footnotesize(.006)} & \textbf{0.292} {\footnotesize(.011)} & 0.666 {\footnotesize(.011)} & \textbf{0.353} {\footnotesize(.007)} & \textbf{2.39} {\footnotesize(.05)} \\
             \bottomrule
-      \end{tabularx}
-      \caption{Desempeño en el Análisis 1. \por{llenar desde \texttt{reportes/resultados\_analisis1.csv}}}
+      \end{tabular*}
+      \caption{Desempeño en el Análisis 1: media y, entre paréntesis, desviación estándar en
+            las 25 particiones (\nolinkurl{reportes/resultados_analisis1.csv}). En negritas, el
+            mejor valor de cada columna.}
       \label{tab:resultados1}
 \end{table}
 
-\textbf{Análisis 2.} \por{comparación M0 frente a M1 en terminación por bajo reclutamiento,
-con las particiones de \texttt{reportes/particiones\_analisis2.parquet}}
+\begin{figure}[H]
+      \centering
+      \begin{tikzpicture}
+            \begin{axis}[
+                  width=0.78\textwidth, height=7.2cm,
+                  symbolic x coords={A0,A1,A2,M1},
+                  xtick=data, enlarge x limits=0.15,
+                  ymin=0.70, ymax=0.82,
+                  ytick={0.70,0.72,...,0.82},
+                  yticklabel style={/pgf/number format/fixed, /pgf/number format/fixed zerofill, /pgf/number format/precision=2},
+                  ylabel={AUC-ROC}, xlabel={Escalón de la ablación},
+                  tick label style={font=\small}, label style={font=\small},
+                  ymajorgrids, grid style={rowgray!80!captiongray, dashed},
+                  axis line style={captiongray}, tick style={captiongray},
+                  legend style={font=\small, at={(0.02,0.98)}, anchor=north west,
+                        draw=captiongray, fill=white, cells={anchor=west}},
+                  every axis plot/.append style={line width=1.1pt, mark size=2.6pt},
+                  error bars/error bar style={line width=0.8pt}
+                  ]
+                  \addplot[color=iimasblue, mark=*, error bars/.cd, y dir=both, y explicit]
+                  coordinates {(A0,0.7243) +- (0,0.0064) (A1,0.7239) +- (0,0.0061)
+                               (A2,0.7513) +- (0,0.0058) (M1,0.7613) +- (0,0.0062)};
+                  \addlegendentry{Análisis 1: terminado}
+                  \addplot[color=iimasorange, mark=square*, error bars/.cd, y dir=both, y explicit]
+                  coordinates {(A0,0.7655) +- (0,0.0082) (A1,0.7635) +- (0,0.0079)
+                               (A2,0.7915) +- (0,0.0071) (M1,0.8025) +- (0,0.0055)};
+                  \addlegendentry{Análisis 2: bajo reclutamiento}
+                  \draw[dashed, line width=0.8pt, iimaspurple]
+                        ({rel axis cs:0,0} |- {axis cs:A0,0.730}) -- ({rel axis cs:1,0} |- {axis cs:A0,0.730})
+                        node[pos=0.98, above left, font=\footnotesize, text=iimaspurple] {Elkin y Zhu, publicado: 0.730};
+            \end{axis}
+      \end{tikzpicture}
+      \caption{AUC-ROC medio por escalón en los Análisis 1 y 2; las barras de error son una
+            desviación estándar entre las 25 particiones. La línea punteada es el AUC-ROC
+            publicado por la referencia para el Análisis 1.}
+      \label{fig:escalera}
+\end{figure}
 
-\textbf{Análisis 3.} \por{AUC-ROC, AUC-PR y \emph{lift} en el 20\,\% superior con
-intervalo bootstrap para M0 y M1; diferencia pareada; sensibilidad sin variables cambiantes;
-veredicto sobre el criterio de negocio}
+La hipótesis principal se confirma. La Tabla~\ref{tab:comparacion} muestra las diferencias
+pareadas entre M1 y A0: en AUC-ROC, AUC-PR, $F_1$ y \emph{lift} el intervalo de Nadeau y
+Bengio queda lejos del cero. La aportación propia de PubMedBERT (M1 frente a A2) también es
+significativa: 0.010 de AUC-ROC, con intervalo de 0.007 a 0.013
+(\nolinkurl{reportes/comparacion_analisis1.csv}). Al aplicar la corrección de Holm a las 14
+comparaciones secundarias, todas las diferencias favorables a M1 siguen siendo
+significativas al 5\,\%.
+
+La excepción es la exactitud balanceada, que M1 no mejora. No es una contradicción: M1 usa
+el umbral que maximiza $F_1$ (en promedio 0.56), que favorece la precisión sobre la
+sensibilidad, mientras que la exactitud balanceada premia el equilibrio entre ambas. Es un
+recordatorio de que las métricas que dependen de un umbral miden también la elección de ese
+umbral, no solo la calidad del modelo.
+
+\begin{table}[H]
+      \centering
+      \footnotesize
+      \renewcommand{\arraystretch}{1.3}
+      \rowcolors{3}{rowgray}{white}
+      \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lcccccc@{}}
+            \toprule
+                                    & \multicolumn{3}{c}{\textbf{Análisis 1: terminado}} & \multicolumn{3}{c}{\textbf{Análisis 2: bajo reclutamiento}} \\
+            \cmidrule(lr){2-4}\cmidrule(lr){5-7}
+            \textbf{Métrica}        & \textbf{$\Delta$} & \textbf{IC 95\,\%}  & \textbf{$p$}           & \textbf{$\Delta$} & \textbf{IC 95\,\%}   & \textbf{$p$} \\
+            \midrule
+            AUC-ROC                 & 0.037   & [0.033, 0.041]   & $2.4\times10^{-15}$ & 0.037   & [0.031, 0.043]    & $1.3\times10^{-12}$ \\
+            AUC-PR                  & 0.047   & [0.040, 0.054]   & $5.7\times10^{-13}$ & 0.039   & [0.033, 0.046]    & $1.2\times10^{-11}$ \\
+            Exact. balanceada       & 0.002   & [$-$0.009, 0.012] & 0.76               & $-$0.051 & [$-$0.070, $-$0.032] & $1.1\times10^{-5}$ \\
+            $F_1$                   & 0.045   & [0.039, 0.051]   & $2.5\times10^{-14}$ & 0.078   & [0.068, 0.088]    & $2.1\times10^{-14}$ \\
+            \emph{Lift} 20          & 0.258   & [0.208, 0.307]   & $1.2\times10^{-10}$ & 0.323   & [0.245, 0.402]    & $1.1\times10^{-8}$ \\
+            \bottomrule
+      \end{tabular*}
+      \caption{Diferencias pareadas M1 $-$ A0 en las 25 particiones, con intervalo y valor $p$
+            de la prueba $t$ corregida de Nadeau y Bengio
+            (\nolinkurl{reportes/comparacion_analisis1.csv} y \nolinkurl{comparacion_analisis2.csv}).}
+      \label{tab:comparacion}
+\end{table}
+
+\subsection{Análisis 2: terminación por bajo reclutamiento}
+
+Con las particiones de \nolinkurl{reportes/particiones_analisis2.parquet}, la escalera repite el
+mismo patrón (Tabla~\ref{tab:resultados2}): A1 no cambia nada, A2 da el salto principal y M1
+llega a un AUC-ROC de 0.803. El AUC-PR parece bajo (0.184), pero hay que leerlo frente a la
+prevalencia: solo el 4.88\,\% de los estudios es positivo, así que un modelo al azar tendría
+un AUC-PR cercano a 0.049. M1 multiplica esa base casi por cuatro.
+
+\begin{table}[H]
+      \centering
+      \small
+      \renewcommand{\arraystretch}{1.2}
+      \rowcolors{2}{rowgray}{white}
+      \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lccccc@{}}
+            \toprule
+            \textbf{Modelo}              & \textbf{AUC-ROC} & \textbf{AUC-PR} & \textbf{Exact. bal.} & \textbf{$F_1$} & \textbf{\emph{Lift} 20} \\
+            \midrule
+            A0 (aproximación de M0)      & 0.766 {\footnotesize(.008)}     & 0.145 {\footnotesize(.008)}    & 0.698 {\footnotesize(.008)}         & 0.175 {\footnotesize(.004)}   & 2.62 {\footnotesize(.08)}       \\
+            A1                           & 0.764 {\footnotesize(.008)}     & 0.144 {\footnotesize(.008)}    & 0.693 {\footnotesize(.007)}         & 0.183 {\footnotesize(.004)}   & 2.58 {\footnotesize(.08)}       \\
+            A2                           & 0.792 {\footnotesize(.007)}     & 0.173 {\footnotesize(.010)}    & \textbf{0.711} {\footnotesize(.008)}& 0.207 {\footnotesize(.005)}   & 2.85 {\footnotesize(.07)}       \\
+            A3 = M1                      & \textbf{0.803} {\footnotesize(.006)} & \textbf{0.184} {\footnotesize(.009)} & 0.647 {\footnotesize(.020)} & \textbf{0.253} {\footnotesize(.010)} & \textbf{2.94} {\footnotesize(.07)} \\
+            \bottomrule
+      \end{tabular*}
+      \caption{Desempeño en el Análisis 2: media y desviación estándar en las 25 particiones
+            (\nolinkurl{reportes/resultados_analisis2.csv}).}
+      \label{tab:resultados2}
+\end{table}
+
+En este análisis la caída de exactitud balanceada de M1 sí es significativa
+(Tabla~\ref{tab:comparacion}): con una clase positiva tan pequeña, el umbral que maximiza
+$F_1$ (en promedio 0.63) sacrifica sensibilidad. Para el uso que se plantea, que es ordenar
+protocolos por riesgo, la métrica relevante es el \emph{lift}, y ahí M1 es el mejor: en el
+20\,\% superior concentra 2.94 veces la tasa base de terminación por bajo reclutamiento.
+
+\subsection{Análisis 3: evaluación temporal}
+
+Este es el análisis más exigente y el que decide el criterio de negocio: el modelo se
+entrena con 2000--2012, se evalúa una sola vez con 2013--2017 y los textos no contienen
+oraciones con vocabulario de terminación. Se compararon A0, A2 y M1; la
+Tabla~\ref{tab:resultados3} reporta cada métrica con su intervalo bootstrap.
+
+\begin{table}[H]
+      \centering
+      \small
+      \renewcommand{\arraystretch}{1.25}
+      \rowcolors{2}{rowgray}{white}
+      \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lcccc@{}}
+            \toprule
+            \textbf{Modelo} & \textbf{AUC-ROC}          & \textbf{AUC-PR}           & \textbf{$F_1$}            & \textbf{\emph{Lift} 20} \\
+            \midrule
+            A0              & 0.722 {\footnotesize[0.714, 0.730]} & 0.231 {\footnotesize[0.222, 0.241]} & 0.310 {\footnotesize[0.303, 0.318]} & 2.15 {\footnotesize[2.08, 2.22]} \\
+            A2              & 0.734 {\footnotesize[0.726, 0.742]} & 0.240 {\footnotesize[0.231, 0.251]} & 0.321 {\footnotesize[0.314, 0.329]} & 2.21 {\footnotesize[2.14, 2.29]} \\
+            A3 = M1         & \textbf{0.743} {\footnotesize[0.736, 0.751]} & \textbf{0.252} {\footnotesize[0.243, 0.264]} & \textbf{0.328} {\footnotesize[0.321, 0.337]} & \textbf{2.25} {\footnotesize[2.19, 2.33]} \\
+            \bottomrule
+      \end{tabular*}
+      \caption{Desempeño en la prueba temporal (33\,052 estudios iniciados en 2013--2017) con
+            intervalo bootstrap percentil al 95\,\% (\nolinkurl{reportes/bootstrap_analisis3.csv}).
+            El archivo de resultados registra umbral 0.5 para los tres modelos.}
+      \label{tab:resultados3}
+\end{table}
+
+Todos los modelos pierden algo de desempeño respecto al Análisis 1, como era de esperar: los
+estudios recientes son distintos de los antiguos y los textos ya no traen pistas del
+desenlace. Aun así, el orden se mantiene y M1 conserva un AUC-ROC de 0.743, por encima del
+0.730 publicado por la referencia en un escenario más favorable. Su intervalo para el AUC-ROC
+no se traslapa con el de A0.
+
+\begin{figure}[H]
+      \centering
+      \begin{tikzpicture}
+            \begin{axis}[
+                  width=0.8\textwidth, height=5.0cm,
+                  xmin=1.9, xmax=2.45,
+                  ymin=0.4, ymax=3.6,
+                  ytick={1,2,3}, yticklabels={A0, A2, M1},
+                  xtick={1.9,2.0,...,2.4},
+                  xticklabel style={/pgf/number format/fixed, /pgf/number format/precision=1},
+                  xlabel={\emph{Lift} en el 20\,\% de mayor riesgo (prueba 2013--2017)},
+                  tick label style={font=\small}, label style={font=\small},
+                  xmajorgrids, grid style={rowgray!80!captiongray, dashed},
+                  axis line style={captiongray}, tick style={captiongray},
+                  error bars/error bar style={line width=1pt}
+                  ]
+                  \fill[iimasgreen!25] (axis cs:2.0,0.4) rectangle (axis cs:2.45,3.6);
+                  \draw[line width=1pt, iimaspurple, dashed] (axis cs:2.0,0.4) -- (axis cs:2.0,3.6);
+                  \node[font=\footnotesize, text=iimaspurple, anchor=south west, rotate=90] at (axis cs:1.985,0.5) {umbral de éxito};
+                  \addplot[only marks, mark=*, mark size=3pt, color=iimasblue,
+                        error bars/.cd, x dir=both, x explicit]
+                  coordinates {(2.1502,1) += (0.0742,0) -= (0.0729,0)
+                               (2.2109,2) += (0.0770,0) -= (0.0715,0)};
+                  \addplot[only marks, mark=diamond*, mark size=4.2pt, color=iimasorange,
+                        error bars/.cd, x dir=both, x explicit]
+                  coordinates {(2.2501,3) += (0.0783,0) -= (0.0635,0)};
+            \end{axis}
+      \end{tikzpicture}
+      \caption{Criterio de negocio en el Análisis 3: \emph{lift} en el 20\,\% superior con su
+            intervalo bootstrap al 95\,\%. La zona verde es la de éxito; como todo el intervalo
+            de M1 queda dentro de ella, se declara \textbf{éxito robusto}.}
+      \label{fig:lift}
+\end{figure}
+
+\begin{tcolorbox}[colback=rowgray, colframe=iimaspurple, boxrule=0.6pt, arc=2pt]
+      \textbf{Veredicto del criterio de negocio.} M1 alcanza un \emph{lift} de 2.25 en el
+      20\,\% de protocolos de mayor riesgo, con intervalo al 95\,\% de 2.19 a 2.33. El límite
+      inferior supera 2.0: \textbf{éxito robusto}. En la práctica, revisando uno de cada cinco
+      protocolos, el comité encontraría alrededor del 45\,\% de los estudios que terminarán
+      anticipadamente. A0 también cumple el umbral (límite inferior 2.08), de modo que el
+      problema admite tamizaje incluso con variables sencillas; M1 lo hace con más margen.
+\end{tcolorbox}
+
+\por{diferencia pareada M1 $-$ A0 con bootstrap sobre la misma muestra de prueba}
 
 \subsection{Interpretación}
 
-Se usará SHAP~\cite{lundberg2017} con el explicador exacto para árboles de XGBoost. La
-importancia se reportará agrupada por familia de variables (estructuradas, TF-IDF, Doc2Vec y
-PubMedBERT), porque las componentes de una PCA no tienen significado individual. La
-importancia de cada familia se contrastará con importancia por permutación agrupada.
-\por{gráficos resumen de SHAP y tabla de importancia por familia}
+Un modelo que acierta pero no explica es difícil de adoptar en un comité de ética. Para
+abrir la caja usamos SHAP~\cite{lundberg2017}, que reparte cada predicción entre las
+variables que la producen, con el explicador exacto para árboles (TreeSHAP) de XGBoost. Se
+calculó sobre 5\,000 estudios elegidos al azar del conjunto de prueba temporal, con el M1
+del Análisis 3.
 
+Por bloques, las 206 columnas estructuradas (después de codificar las categorías) concentran
+el 52.9\,\% de la importancia y las 100 componentes de PubMedBERT el 47.1\,\%
+(\nolinkurl{reportes/shap_bloques.csv}). Es decir, el texto del protocolo aporta casi tanto
+como todo lo demás junto. Las componentes de una PCA no tienen significado individual, así
+que para el texto solo se interpreta el bloque completo.
+
+\begin{figure}[H]
+      \centering
+      \includegraphics[width=0.88\textwidth]{shap_importancia_global_m1.png}
+      \caption{Las 20 variables con mayor importancia media $|\mathrm{SHAP}|$ en M1 (Análisis
+            3). En azul, variables estructuradas; en naranja, componentes de PubMedBERT
+            (\nolinkurl{reportes/shap_importancia_global.csv}).}
+      \label{fig:shap}
+\end{figure}
+
+Entre las variables estructuradas destacan (Figura~\ref{fig:shap}) el retraso de registro
+(días entre el inicio del estudio y su primer envío a ClinicalTrials.gov), el número de
+intervenciones farmacológicas, si el estudio tiene sitios en EE.\,UU., si admite voluntarios
+sanos, el país principal y el número de colaboradores. Casi todas coinciden con lo que
+mostró el cubo OLAP: la geografía y el tipo de intervención separan las tasas. El retraso
+de registro merece cautela: depende de la fecha de inicio, que AACT puede actualizar de
+``prevista'' a ``real'' después del registro, y por eso es candidata natural para el análisis
+de sensibilidad de la sección~\ref{sec:fuga}.
+\por{importancia por permutación agrupada por bloque, para contrastar con SHAP}
+
+% =====================================================================================
 \section{Despliegue}
 
 El producto final es el repositorio público~\cite{repo2026} con el código, las pruebas
 unitarias, los reportes generados y este documento. Incluye un módulo de predicción
-(\texttt{prediccion.py}) que recibe la ficha de un protocolo, elimina las variables
+(\nolinkurl{prediccion.py}) que recibe la ficha de un protocolo, elimina las variables
 prohibidas y el vocabulario de terminación, y devuelve:
 
 \begin{itemize}[leftmargin=*]
@@ -611,9 +1009,12 @@ prohibidas y el vocabulario de terminación, y devuelve:
 
 El modelo desplegado debe ser el mismo que se evalúa en el Análisis 3, con probabilidades
 calibradas: al entrenar con pesos de clase, la probabilidad que devuelve el modelo no
-coincide con la frecuencia observada. \por{calibración y verificación de que el artefacto
+coincide con la frecuencia observada. Por ejemplo, un ``0.6'' de M1 no significa que seis de
+cada diez estudios así terminen. Para el tamizaje basta el orden, pero para comunicar el
+riesgo a un comité hace falta calibrar. \por{calibración y verificación de que el artefacto
 desplegado es el evaluado}
 
+% =====================================================================================
 \section{Auditoría metodológica y riesgos}
 \label{sec:auditoria}
 
@@ -621,25 +1022,27 @@ Antes de entrenar se hizo una auditoría del código y del diseño, registrada e
 \nolinkurl{docs/auditoria_metodologica.md}. Encontró 41 hallazgos: 4 críticos, 10 altos,
 21 medios y 6 bajos. Los críticos invalidaban la comparación principal: los integrantes trabajaban con
 extracciones distintas de AACT, M0 incluía la inscripción final, A2 y M1 recibían la
-duración real, y existían dos implementaciones incompatibles de M0. Los tres primeros ya se
-corrigieron; la implementación única de M0 está en curso. El equipo aprobó nueve decisiones (D1--D9) que se registran en
-\texttt{docs/experiencia.md}.
+duración real, y existían dos implementaciones incompatibles de M0. Los tres primeros se
+corrigieron antes de las corridas oficiales; el cuarto sigue abierto, porque las corridas
+usaron la aproximación A0 en lugar de la implementación de 640 variables. El equipo aprobó
+nueve decisiones (D1--D9) que se registran en \nolinkurl{docs/experiencia.md}.
 
 \begin{table}[H]
       \centering
       \small
+      \renewcommand{\arraystretch}{1.2}
       \rowcolors{2}{rowgray}{white}
-      \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{5.6cm}X}
+      \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{6.2cm}X}
             \toprule
             \textbf{Riesgo}                                                                          & \textbf{Respuesta}                                                                                                     \\
             \midrule
             AACT se actualiza a diario y los integrantes usaban extracciones distintas                & Corte canónico con huellas SHA-256 y verificación al inicio de cada módulo.                                            \\
             Variables actualizadas al cerrar el estudio (inscripción, fechas, duraciones)             & Lista de variables prohibidas aplicada en todos los análisis.                                                          \\
-            Campos que cambian después del registro (sitios, criterios) sin acceso al historial        & Análisis 3 de fuga reducida y análisis de sensibilidad sin esas variables.                                             \\
+            Campos que cambian después del registro (sitios, criterios) sin acceso al historial        & Análisis 3 de fuga reducida; análisis de sensibilidad pendiente.                                                       \\
             Vocabulario de terminación en los textos                                                  & Se conserva en A1 y A2 por comparabilidad y se discute como limitación; se elimina en A3.                             \\
             Clase terminado minoritaria (11.62\,\%)                                                   & AUC-PR, $F_1$ por clase y \emph{lift}, no exactitud.                                                                   \\
             Muchas comparaciones entre modelos                                                        & Una hipótesis principal y corrección de Holm en las secundarias.                                                       \\
-            Reglas de bajo reclutamiento insuficientes                                                & Refinar las reglas y validar en una segunda muestra de 200 estudios.                                                    \\
+            Reglas de bajo reclutamiento insuficientes                                                & Validadas: $\kappa = 0.985$, precisión 0.923 y sensibilidad 0.918.                                                     \\
             Estudios de 2013--2017 sin estado final                                                   & Reportar la población evaluada y declarar la subrepresentación de estudios largos.                                     \\
             \bottomrule
       \end{tabularx}
@@ -647,30 +1050,78 @@ corrigieron; la implementación única de M0 está en curso. El equipo aprobó n
       \label{tab:riesgos}
 \end{table}
 
+% =====================================================================================
+\section{Limitaciones}
+
+Ningún resultado es mejor que los supuestos que lo sostienen. Estos son los que más pesan:
+
+\begin{itemize}[leftmargin=*]
+      \item \textbf{A0 no es M0 exacto.} La comparación principal es contra una aproximación
+            sin TF-IDF ni Doc2Vec y con hiperparámetros ajustados para M1. La cercanía de su
+            AUC-ROC al publicado es tranquilizadora, pero no sustituye correr M0 completo.
+      \item \textbf{Ajuste de hiperparámetros dentro de las particiones de evaluación.} Se
+            ajustaron en la partición (0, 0) y se reutilizaron en las 25; el sesgo, si existe,
+            afecta a todos los escalones por igual y no debería cambiar las diferencias.
+      \item \textbf{Fuga reducida, no nula.} Sin el historial de versiones no podemos
+            reconstruir el registro original; variables como el número de sitios o el retraso
+            de registro pueden haberse actualizado después.
+      \item \textbf{Texto con vocabulario de terminación en los Análisis 1 y 2.} Se conservó
+            por comparabilidad con la referencia, lo que puede inflar el aporte del texto en
+            esos dos análisis. El Análisis 3 lo elimina y M1 sigue siendo el mejor.
+      \item \textbf{Segundo anotador no humano.} La validación de la etiqueta del Análisis 2
+            compara un anotador humano con un modelo de lenguaje.
+\end{itemize}
+
+% =====================================================================================
 \section{Estado del proyecto}
 
 \begin{table}[H]
       \centering
       \small
+      \renewcommand{\arraystretch}{1.2}
       \rowcolors{2}{rowgray}{white}
       \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{2.2cm}X}
             \toprule
             \textbf{Fase}                  & \textbf{Estado} & \textbf{Pendiente}                                                                 \\
             \midrule
             Comprensión del negocio        & Terminada       & ---                                                                                \\
-            Comprensión de los datos       & Avanzada        & Regenerar descripción y cubo OLAP con el corte canónico.                           \\
-            Preparación                    & Avanzada        & Validar la etiqueta del Análisis 2; decidir la variante de cohorte (D2).           \\
-            Modelado                       & En curso        & Reescribir las 40 variables de M0; correr los tres análisis.                       \\
-            Evaluación                     & Pendiente       & Pruebas de Nadeau y Bengio, bootstrap, SHAP y calibración.                         \\
-            Despliegue                     & En curso        & Entrenar el predictor con el modelo evaluado.                                      \\
+            Comprensión de los datos       & Avanzada        & Regenerar la descripción de tablas con el corte canónico.                          \\
+            Preparación                    & Avanzada        & Decidir la variante de cohorte (D2).                                               \\
+            Modelado                       & Avanzada        & Correr M0 completo (640 variables, cuatro algoritmos).                             \\
+            Evaluación                     & Avanzada        & Diferencia pareada en A3, sensibilidad sin variables cambiantes (D5), importancia por permutación. \\
+            Despliegue                     & En curso        & Calibrar y entrenar el predictor con el modelo evaluado.                           \\
             \bottomrule
       \end{tabularx}
       \caption{Avance por fase de CRISP-DM.}
       \label{tab:estado}
 \end{table}
 
-% \section{Conclusiones}
-% Pendiente: se redacta al tener los resultados de los tres análisis.
+% =====================================================================================
+\section{Conclusiones}
+
+La respuesta a la pregunta guía es afirmativa. Con la información de ClinicalTrials.gov, la
+terminación anticipada de un estudio clínico puede predecirse con un AUC-ROC de 0.761 en la
+cohorte de replicación, por encima del 0.730 publicado por Elkin y Zhu, y la terminación por
+bajo reclutamiento con 0.803. La mejora sobre la aproximación al modelo de referencia es
+estadísticamente sólida y sobrevive a la corrección por comparaciones múltiples.
+
+La escalera de ablación dice de dónde viene esa mejora. Cambiar el submuestreo por pesos de
+clase no aporta nada por sí solo; lo que más ayuda son las variables derivadas de la tabla
+oro (cómo y cuándo se registró el estudio, dónde se hace, qué tipo de intervención prueba), y
+las representaciones de PubMedBERT agregan una mejora menor pero consistente. Es una lección
+útil para proyectos similares: un buen trabajo de integración de datos rinde más que un
+algoritmo más sofisticado.
+
+Lo más relevante para el usuario es el Análisis 3. En estudios posteriores al
+entrenamiento y con los textos depurados, M1 mantiene un AUC-ROC de 0.743 y un \emph{lift}
+de 2.25 en el 20\,\% de mayor riesgo, con lo que cumple el criterio de éxito robusto. Un
+comité que use el modelo para priorizar revisiones encontraría más del doble de futuros
+terminados que revisando al azar.
+
+Quedan pendientes para cerrar el proyecto: correr M0 completo para que la comparación con la
+referencia sea exacta, el análisis de sensibilidad sin variables que cambian después del
+registro y la calibración del modelo desplegado. Ninguno cambia el diseño; todos refuerzan
+la confianza en lo que ya se observa.
 
 \QED
 

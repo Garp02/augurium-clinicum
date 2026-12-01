@@ -19,10 +19,18 @@
 \usepackage{booktabs, array, tabularx}
 \usepackage[table]{xcolor}
 \usepackage{graphicx}
-\graphicspath{{./} {Img/}}
+\graphicspath{{./} {Img/} {../reportes/figuras/}}
 \usepackage{fancyhdr}
 \usepackage{tikz}
-\usetikzlibrary{arrows.meta, positioning, calc}
+\usetikzlibrary{arrows.meta, positioning, calc, fit, backgrounds}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18, /pgf/number format/assume math mode=true}
+
+% Pies de figura y tabla: más legibles y con aire respecto al contenido
+\usepackage{caption}
+\captionsetup{font=small, labelfont={bf,color=iimasblue}, margin=0.6cm, skip=8pt}
+\setlength{\textfloatsep}{14pt plus 2pt minus 2pt}
+\setlength{\intextsep}{14pt plus 2pt minus 2pt}
 
 % Paleta oficial (del logotipo del IIMAS)
 \definecolor{iimasblack}{HTML}{1D1D1B}  % Pantone Black C
@@ -66,6 +74,10 @@
 
 \newcommand{\QED}{\begin{flushright}$\blacksquare$\end{flushright}}
 \newcommand{\etiqueta}[1]{{\bfseries\scriptsize\color{captiongray}\MakeUppercase{#1}}}
+% Cuadro para explicaciones en tono más ligero
+\newtcolorbox{nota}[1][En pocas palabras]{colback=iimasgold!10, colframe=iimasgold,
+    boxrule=0.5pt, arc=2pt, left=6pt, right=6pt, top=4pt, bottom=4pt,
+    fonttitle=\bfseries\small, coltitle=iimasblack, title={#1}, fontupper=\small}
 \newcommand{\por}[1]{\textcolor{iimasorange}{\textbf{[por verificar: #1]}}}
 
 % Hiperreferencias al final para evitar conflictos
