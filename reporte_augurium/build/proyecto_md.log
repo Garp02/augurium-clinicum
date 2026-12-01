@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.26 (TeX Live 2025/dev/Debian) (preloaded format=pdflatex 2025.12.17)  1 DEC 2026 09:16
+This is pdfTeX, Version 3.141592653-2.6-1.40.26 (TeX Live 2025/dev/Debian) (preloaded format=pdflatex 2025.12.17)  1 DEC 2026 09:41
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -844,7 +844,7 @@ Package uniquecounter Info: New unique counter `rerunfilecheck' on input line 2
 )
 \Hy@SectionHShift=\skip59
 )
-LaTeX Font Info:    Trying to load font information for T1+lmr on input line 32
+LaTeX Font Info:    Trying to load font information for T1+lmr on input line 33
 .
 
 (/usr/share/texmf/tex/latex/lm/t1lmr.fd
@@ -863,26 +863,26 @@ LaTeX Info: Redefining \% on input line 13.
 )
 \openout1 = `proyecto_md.aux'.
 
-LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 32.
-LaTeX Font Info:    ... okay on input line 32.
-LaTeX Font Info:    Checking defaults for OMS/cmsy/m/n on input line 32.
-LaTeX Font Info:    ... okay on input line 32.
-LaTeX Font Info:    Checking defaults for OT1/cmr/m/n on input line 32.
-LaTeX Font Info:    ... okay on input line 32.
-LaTeX Font Info:    Checking defaults for T1/cmr/m/n on input line 32.
-LaTeX Font Info:    ... okay on input line 32.
-LaTeX Font Info:    Checking defaults for TS1/cmr/m/n on input line 32.
-LaTeX Font Info:    ... okay on input line 32.
-LaTeX Font Info:    Checking defaults for OMX/cmex/m/n on input line 32.
-LaTeX Font Info:    ... okay on input line 32.
-LaTeX Font Info:    Checking defaults for U/cmr/m/n on input line 32.
-LaTeX Font Info:    ... okay on input line 32.
-LaTeX Font Info:    Checking defaults for PD1/pdf/m/n on input line 32.
-LaTeX Font Info:    ... okay on input line 32.
-LaTeX Font Info:    Checking defaults for PU/pdf/m/n on input line 32.
-LaTeX Font Info:    ... okay on input line 32.
-LaTeX Info: Redefining \. on input line 32.
-LaTeX Info: Redefining \% on input line 32.
+LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 33.
+LaTeX Font Info:    ... okay on input line 33.
+LaTeX Font Info:    Checking defaults for OMS/cmsy/m/n on input line 33.
+LaTeX Font Info:    ... okay on input line 33.
+LaTeX Font Info:    Checking defaults for OT1/cmr/m/n on input line 33.
+LaTeX Font Info:    ... okay on input line 33.
+LaTeX Font Info:    Checking defaults for T1/cmr/m/n on input line 33.
+LaTeX Font Info:    ... okay on input line 33.
+LaTeX Font Info:    Checking defaults for TS1/cmr/m/n on input line 33.
+LaTeX Font Info:    ... okay on input line 33.
+LaTeX Font Info:    Checking defaults for OMX/cmex/m/n on input line 33.
+LaTeX Font Info:    ... okay on input line 33.
+LaTeX Font Info:    Checking defaults for U/cmr/m/n on input line 33.
+LaTeX Font Info:    ... okay on input line 33.
+LaTeX Font Info:    Checking defaults for PD1/pdf/m/n on input line 33.
+LaTeX Font Info:    ... okay on input line 33.
+LaTeX Font Info:    Checking defaults for PU/pdf/m/n on input line 33.
+LaTeX Font Info:    ... okay on input line 33.
+LaTeX Info: Redefining \. on input line 33.
+LaTeX Info: Redefining \% on input line 33.
 
 *geometry* driver: auto-detecting
 *geometry* detected driver: pdftex
@@ -943,48 +943,54 @@ e
 Package pgfplots notification 'compat/show suggested version=true': document ha
 s been generated with the most recent feature set (\pgfplotsset{compat=1.18}).
 
-Package hyperref Info: Link coloring OFF on input line 32.
+Package hyperref Info: Link coloring OFF on input line 33.
 (build/proyecto_md.out) (build/proyecto_md.out)
 \@outlinefile=\write4
 \openout4 = `proyecto_md.out'.
 
 LaTeX Font Info:    Trying to load font information for OT1+lmr on input line 3
-5.
+6.
 
 (/usr/share/texmf/tex/latex/lm/ot1lmr.fd
 File: ot1lmr.fd 2015/05/01 v1.6.1 Font defs for Latin Modern
 )
 LaTeX Font Info:    Trying to load font information for OML+lmm on input line 3
-5.
+6.
 
 (/usr/share/texmf/tex/latex/lm/omllmm.fd
 File: omllmm.fd 2015/05/01 v1.6.1 Font defs for Latin Modern
 )
 LaTeX Font Info:    Trying to load font information for OMS+lmsy on input line 
-35.
+36.
 
 (/usr/share/texmf/tex/latex/lm/omslmsy.fd
 File: omslmsy.fd 2015/05/01 v1.6.1 Font defs for Latin Modern
 )
 LaTeX Font Info:    Trying to load font information for OMX+lmex on input line 
-35.
+36.
 
 (/usr/share/texmf/tex/latex/lm/omxlmex.fd
 File: omxlmex.fd 2015/05/01 v1.6.1 Font defs for Latin Modern
 )
 LaTeX Font Info:    External font `lmex10' loaded for size
-(Font)              <12> on input line 35.
+(Font)              <12> on input line 36.
 LaTeX Font Info:    External font `lmex10' loaded for size
-(Font)              <8> on input line 35.
+(Font)              <8> on input line 36.
 LaTeX Font Info:    External font `lmex10' loaded for size
-(Font)              <6> on input line 35.
+(Font)              <6> on input line 36.
+LaTeX Font Info:    Trying to load font information for T1+lmtt on input line 3
+6.
+
+(/usr/share/texmf/tex/latex/lm/t1lmtt.fd
+File: t1lmtt.fd 2015/05/01 v1.6.1 Font defs for Latin Modern
+)
+LaTeX Font Info:    External font `lmex10' loaded for size
+(Font)              <10> on input line 36.
+LaTeX Font Info:    External font `lmex10' loaded for size
+(Font)              <7> on input line 36.
+LaTeX Font Info:    External font `lmex10' loaded for size
+(Font)              <5> on input line 36.
  (./cuerpo.tex
-LaTeX Font Info:    External font `lmex10' loaded for size
-(Font)              <10> on input line 15.
-LaTeX Font Info:    External font `lmex10' loaded for size
-(Font)              <7> on input line 15.
-LaTeX Font Info:    External font `lmex10' loaded for size
-(Font)              <5> on input line 15.
 LaTeX Info: Redefining \. on input line 57.
 LaTeX Info: Redefining \% on input line 57.
 
@@ -1000,12 +1006,6 @@ LaTeX Font Info:    External font `lmex10' loaded for size
 (/usr/share/texmf/tex/latex/lm/ts1lmr.fd)
 
 [2{/usr/share/texmf/fonts/enc/dvips/lm/lm-mathit.enc}]
-LaTeX Font Info:    Trying to load font information for T1+lmtt on input line 1
-98.
-
-(/usr/share/texmf/tex/latex/lm/t1lmtt.fd
-File: t1lmtt.fd 2015/05/01 v1.6.1 Font defs for Latin Modern
-)
 
 [3{/usr/share/texmf/fonts/enc/dvips/lm/lm-ts1.enc}]
 
@@ -1036,13 +1036,13 @@ Underfull \hbox (badness 10000) in paragraph at lines 593--593
 [9]
 
 [10{/usr/share/texmf/fonts/enc/dvips/lm/lm-mathex.enc}]
-<Img/olap_tasa_por_fase_bn.png, id=248, 607.068pt x 350.911pt>
+<Img/olap_tasa_por_fase_bn.png, id=249, 607.068pt x 350.911pt>
 File: Img/olap_tasa_por_fase_bn.png Graphic file (type png)
 <use Img/olap_tasa_por_fase_bn.png>
 Package pdftex.def Info: Img/olap_tasa_por_fase_bn.png  used on input line 681.
 
 (pdftex.def)             Requested size: 400.38872pt x 231.44133pt.
-<Img/olap_heatmap_fase_sector_bn.png, id=250, 452.892pt x 457.71pt>
+<Img/olap_heatmap_fase_sector_bn.png, id=251, 452.892pt x 457.71pt>
 File: Img/olap_heatmap_fase_sector_bn.png Graphic file (type png)
 <use Img/olap_heatmap_fase_sector_bn.png>
 Package pdftex.def Info: Img/olap_heatmap_fase_sector_bn.png  used on input lin
@@ -1060,7 +1060,7 @@ coord trafo unsupported.
 [13]
 
 [14]
-<Img/shap_importancia_global_m1_bn.png, id=292, 650.43pt x 462.528pt>
+<Img/shap_importancia_global_m1_bn.png, id=293, 650.43pt x 462.528pt>
 File: Img/shap_importancia_global_m1_bn.png Graphic file (type png)
 <use Img/shap_importancia_global_m1_bn.png>
 Package pdftex.def Info: Img/shap_importancia_global_m1_bn.png  used on input l
@@ -1136,10 +1136,10 @@ xmf/fonts/type1/public/lm/lmsy10.pfb></usr/share/texmf/fonts/type1/public/lm/lm
 sy6.pfb></usr/share/texmf/fonts/type1/public/lm/lmsy8.pfb></usr/share/texmf/fon
 ts/type1/public/lm/lmsy9.pfb></usr/share/texmf/fonts/type1/public/lm/lmtt10.pfb
 ></usr/share/texmf/fonts/type1/public/lm/lmtt9.pfb>
-Output written on build/proyecto_md.pdf (19 pages, 637867 bytes).
+Output written on build/proyecto_md.pdf (19 pages, 637948 bytes).
 PDF statistics:
- 520 PDF objects out of 1000 (max. 8388607)
- 398 compressed objects within 4 object streams
+ 521 PDF objects out of 1000 (max. 8388607)
+ 399 compressed objects within 4 object streams
  106 named destinations out of 1000 (max. 500000)
  188 words of extra memory for PDF output out of 10000 (max. 10000000)
 
