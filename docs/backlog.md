@@ -69,7 +69,7 @@ flowchart TD
 - [x] **[P1-O2 | Omar | 5 PE]** Implementar **2.3 Exploración de los datos y Cubo OLAP** (`src/augurium/exploracion.py` + `tests/test_exploracion.py` + sección 2.3 del notebook): cubo multidimensional (dimensiones: *fase*, *tipo de estudio*, *clase de patrocinador*, *país principal*, *periodo de inicio*; medidas: *estudios*, *tasa de terminación*, *tasa de bajo reclutamiento*, *mediana de sitios/reclutamiento*) con operaciones *roll-up*, *drill-down* y *slice & dice* *(código, pruebas y celdas listos; renderizado de CSVs/figuras reales al recibir `tabla_replicacion.parquet`)*.
 
 ### Carril Magno (3 PE)
-- [ ] **[P1-M1 | Magno | 2 PE]** Llenar de forma independiente y ciega la columna `bajo_reclutamiento` (`1`/`0`) de los 400 estudios en `etiquetado/muestra_magno.csv`.
+- [x] **[P1-M1 | Magno | 2 PE]** Llenar de forma independiente y ciega la columna `bajo_reclutamiento` (`1`/`0`) de los 400 estudios en `etiquetado/muestra_magno.csv` *(completado: 160 positivos, 240 negativos)*.
 - [ ] **[P1-M2 | Magno | 1 PE]** Agregar al cuaderno `notebooks/augurium_clinicum.ipynb` las celdas demostrativas de integración de la capa oro (`oro.py`) con lectura de `reportes/conteos_oro_*.csv`.
 
 ### Carril Ibra — carga ligera (3 PE)
@@ -131,7 +131,7 @@ flowchart TD
 
 ### Carril Magno — Evaluación de negocio e Interpretabilidad SHAP (3 PE)
 - [ ] **[P3-M1 | Magno | 1 PE]** Calcular intervalos de confianza por **bootstrap estratificado** (1000 remuestreos, `evaluacion.intervalo_bootstrap`) sobre el conjunto de prueba temporal del **Análisis 3** y verificar formalmente el criterio de éxito del negocio (**Lift $\ge 2.0$ en el 20 % superior**) en `reportes/bootstrap_analisis3.csv`.
-- [ ] **[P3-M2 | Magno | 2 PE]** Implementar `src/augurium/interpretabilidad.py` con **SHAP**: importancia global de variables (estructuradas vs. texto/PubMedBERT), gráficos resumen para Análisis 1–3 y explicaciones locales exportadas a `reportes/figuras/`.
+- [x] **[P3-M2 | Magno | 2 PE]** Implementar `src/augurium/interpretabilidad.py` con **SHAP**: importancia global de variables (estructuradas vs. texto/PubMedBERT), gráficos resumen para Análisis 1–3 y explicaciones locales exportadas a `reportes/figuras/` *(implementado con TreeSHAP nativo de XGBoost `pred_contribs=True` + pruebas en `tests/test_interpretabilidad.py`)*.
 
 ### Carril Ibra — Auditoría ligera de reproducibilidad (1 PE)
 - [ ] **[P3-I1 | Ibra | 1 PE]** Verificar que todas las tablas y conteos en `reportes/` coincidan exactamente con `docs/bitacora_calidad.md` y `docs/experiencia.md`, sin números escritos a mano.
