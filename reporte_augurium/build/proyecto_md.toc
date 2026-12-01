@@ -1,0 +1,31 @@
+\babel@toc {spanish}{}\relax 
+\contentsline {section}{Resumen}{4}{Doc-Start}%
+\contentsline {section}{\numberline {1}Motivación}{4}{section.1}%
+\contentsline {section}{\numberline {2}Planteamiento del problema}{4}{section.2}%
+\contentsline {section}{\numberline {3}Marco metodológico}{5}{section.3}%
+\contentsline {section}{\numberline {4}Comprensión del negocio}{5}{section.4}%
+\contentsline {subsection}{\numberline {4.1}Objetivo y usuario}{6}{subsection.4.1}%
+\contentsline {subsection}{\numberline {4.2}Costos de los errores}{6}{subsection.4.2}%
+\contentsline {subsection}{\numberline {4.3}Objetivos de minería de datos}{6}{subsection.4.3}%
+\contentsline {section}{\numberline {5}Comprensión de los datos}{6}{section.5}%
+\contentsline {subsection}{\numberline {5.1}Recolección inicial}{7}{subsection.5.1}%
+\contentsline {subsection}{\numberline {5.2}Descripción de los datos}{7}{subsection.5.2}%
+\contentsline {subsection}{\numberline {5.3}Exploración: cubo OLAP}{8}{subsection.5.3}%
+\contentsline {subsection}{\numberline {5.4}Verificación de la calidad}{9}{subsection.5.4}%
+\contentsline {section}{\numberline {6}Preparación de los datos}{10}{section.6}%
+\contentsline {subsection}{\numberline {6.1}Selección: cohortes}{10}{subsection.6.1}%
+\contentsline {subsection}{\numberline {6.2}Limpieza: capa plata}{12}{subsection.6.2}%
+\contentsline {subsection}{\numberline {6.3}Construcción e integración: capa oro}{12}{subsection.6.3}%
+\contentsline {subsection}{\numberline {6.4}Fuga de información}{13}{subsection.6.4}%
+\contentsline {subsection}{\numberline {6.5}Etiqueta del Análisis 2: bajo reclutamiento}{14}{subsection.6.5}%
+\contentsline {section}{\numberline {7}Modelado}{14}{section.7}%
+\contentsline {subsection}{\numberline {7.1}Modelo de referencia (M0)}{14}{subsection.7.1}%
+\contentsline {subsection}{\numberline {7.2}Modelo propuesto (M1) y escalera de ablación}{15}{subsection.7.2}%
+\contentsline {section}{\numberline {8}Evaluación}{16}{section.8}%
+\contentsline {subsection}{\numberline {8.1}Diseño de la prueba}{16}{subsection.8.1}%
+\contentsline {subsection}{\numberline {8.2}Resultados}{16}{subsection.8.2}%
+\contentsline {subsection}{\numberline {8.3}Interpretación}{17}{subsection.8.3}%
+\contentsline {section}{\numberline {9}Despliegue}{17}{section.9}%
+\contentsline {section}{\numberline {10}Auditoría metodológica y riesgos}{18}{section.10}%
+\contentsline {section}{\numberline {11}Estado del proyecto}{19}{section.11}%
+\contentsline {section}{Referencias}{19}{table.11}%

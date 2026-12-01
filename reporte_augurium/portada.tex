@@ -1,0 +1,87 @@
+\thispagestyle{empty}
+
+\newlength{\logoh}
+\setlength{\logoh}{3cm} % la guía dice que de 1 a 3 cm de alto
+\newlength{\areaseg}
+\setlength{\areaseg}{0.15\logoh} % área de seguridad aprox. = alto de la "a"
+
+\begin{tikzpicture}[remember picture, overlay]
+    \fill[bandgray] (current page.south west) rectangle
+    ([yshift=1.6cm]current page.south east);
+    \node[anchor=east, text=captiongray, font=\ligera\large]
+    at ([xshift=-1.7cm, yshift=0.8cm]current page.south east)
+    {Reporte del proyecto final (avance)};
+\end{tikzpicture}
+
+\color{iimasblack}
+
+\noindent
+\includegraphics[height=\logoh]{Img/logo_unam.png}%
+\hspace{2\areaseg}%
+\includegraphics[height=\logoh]{Img/logo_iimas.png}
+
+\vspace{0.6cm}
+
+\noindent
+\begin{tikzpicture}
+    \fill[iimasblue]   (0, 0) rectangle (0.60\textwidth, 0.12);
+    \fill[iimaspurple] (0.60\textwidth, 0) rectangle (0.75\textwidth, 0.12);
+    \fill[iimasorange] (0.75\textwidth, 0) rectangle (\textwidth, 0.12);
+\end{tikzpicture}
+
+\vspace{0.7cm}
+
+\noindent
+{\large\bfseries Universidad Nacional Autónoma de México}\\[2pt]
+{\large Instituto de Investigaciones en Matemáticas Aplicadas y en Sistemas}
+
+\vspace{2.2cm}
+
+\noindent
+\begin{minipage}[c]{0.015\textwidth}
+    \rule{3.5pt}{4 cm}
+\end{minipage}%
+\hspace{0.015\textwidth}%
+\begin{minipage}[c]{0.92\textwidth}
+    \raggedright
+    {\fontsize{20}{25}\selectfont\bfseries\color{iimasblue}
+        Predicción de la terminación anticipada de\\ estudios clínicos registrados en ClinicalTrials.gov\par}
+    \vspace{5pt}
+    {\ligera\Large\color{iimaspurple}
+        Augurium Clinicum: replicación y mejora de un\\ modelo de referencia con CRISP-DM sobre AACT\par}
+\end{minipage}
+
+\vspace{1.5cm}
+
+\noindent
+\begin{minipage}[t]{0.48\textwidth}
+    \etiqueta{Presentan}\\[3pt]
+    {\large\bfseries Cruz Gutiérrez Edgar Omar}\\
+    {\large\bfseries Martínez Muñoz Alan Magno}\\
+    {\large\bfseries Munive Ramírez Ibrahim}
+
+\end{minipage}%
+\hfill
+\begin{minipage}[t]{0.48\textwidth}
+    \etiqueta{Profesora}\\[3pt]
+    {\large\bfseries Dra. Ileana A. Grave}\\
+    \etiqueta{Ayudante}\\[3pt]
+    {\large\bfseries Roberto Jhoshua Alegre Ventura}
+\end{minipage}
+\hfill
+
+\vspace{0.7cm}
+
+\noindent
+\begin{minipage}[t]{0.48\textwidth}
+    \etiqueta{Asignatura}\\[3pt]
+    {\large\bfseries Minería de Datos}
+\end{minipage}%
+% \hfill
+% \begin{minipage}[t]{0.48\textwidth}
+%     \etiqueta{Fecha}\\[3pt]
+%     {\large\bfseries 31 de octubre de 2026}
+% \end{minipage}
+
+\color{black}
+\newpage
