@@ -1,5 +1,5 @@
 # Fdb version 4
-["pdflatex"] 1796137655.39688 "proyecto_md.tex" "build/proyecto_md.pdf" "proyecto_md" 1796137658.15391 0
+["pdflatex"] 1796138200.72207 "proyecto_md.tex" "build/proyecto_md.pdf" "proyecto_md" 1796138203.48092 0
   "/etc/texmf/web2c/texmf.cnf" 1765955496.61123 475 c0e671620eb5563b2130f56340a5fde8 ""
   "/usr/share/texlive/texmf-dist/fonts/map/fontname/texfonts.map" 1577235249 3524 cb3e574dea2d1052e39280babc910dc8 ""
   "/usr/share/texlive/texmf-dist/fonts/tfm/jknappen/ec/ecrm1095.tfm" 1136768653 3584 929cdff2b7a8c11bd4d49fd68cb0ae70 ""
@@ -260,9 +260,9 @@
   "Img/olap_heatmap_fase_sector_bn.png" 1796137577.21252 53893 cfadc743b9339f7981322dcb5bbab6ef ""
   "Img/olap_tasa_por_fase_bn.png" 1796137576.76852 38324 b5e5d2765ef0d9d98cbe59819a27bb21 ""
   "Img/shap_importancia_global_m1_bn.png" 1796137577.58852 62998 adb944462262a39ef26028f869dc5495 ""
-  "build/proyecto_md.aux" 1796137657.89636 16090 c06f55d752367e404b730c7533045bf0 "pdflatex"
-  "build/proyecto_md.out" 1796137657.90036 3509 2a0b849c71b38b86942e95511b6a35d8 "pdflatex"
-  "cuerpo.tex" 1796137655.24036 75295 c24fd38de3cc5b90fcec44d45c1d537a ""
+  "build/proyecto_md.aux" 1796138203.19423 16311 3d778e6ff8c6b5ceb42597aaae1b2eb3 "pdflatex"
+  "build/proyecto_md.out" 1796138203.19823 3509 2a0b849c71b38b86942e95511b6a35d8 "pdflatex"
+  "cuerpo.tex" 1796138197.87424 77334 7eebfbd224a637fb6fee821ef2281a9b ""
   "proyecto_md.tex" 1796137596.53248 1360 c8a1adadc23734d401766b93ef3ad3cd ""
   (generated)
   "build/proyecto_md.aux"

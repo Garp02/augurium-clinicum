@@ -654,8 +654,14 @@ hallazgos: 4 críticos, 10 altos, 21 medios y 6 bajos. Los críticos invalidaban
 comparación principal: los integrantes trabajaban con extracciones distintas de AACT, M0
 incluía la inscripción final, A2 y M1 recibían la duración real, y existían dos
 implementaciones incompatibles de M0. Los tres primeros se corrigieron antes de las corridas
-oficiales; el cuarto se resolvió adoptando la aproximación A0. Las nueve decisiones
-derivadas (D1--D9) se documentaron en el repositorio.
+oficiales. Para el cuarto, la decisión D4 adoptó como base única la implementación completa
+de M0 (\texttt{caracteristicas\_m0.py} y \texttt{modelos\_m0.py}), pero las corridas
+oficiales usaron la aproximación A0, por lo que el hallazgo H14 queda como una desviación
+documentada. Las nueve decisiones derivadas (D1--D9) se documentaron en el repositorio, y
+tres de ellas no se aplicaron como se aprobaron: D4, por lo descrito arriba; D5, porque no se
+realizó el análisis de sensibilidad del Análisis~3 sin los campos que cambian después del
+registro, y D6, porque los hiperparámetros se ajustaron en la partición (0, 0) en lugar de en
+un conjunto separado del 10\,\%.
 
 % =====================================================================================
 \section{Resultados}
@@ -831,7 +837,12 @@ Se compararon A0, A2 y M1 entrenados con 2000--2012 y evaluados una sola vez con
 2013--2017, con los textos depurados de vocabulario de terminación
 (Tabla~\ref{tab:resultados3}). Todos los modelos pierden desempeño respecto al Análisis~1,
 pero el orden se mantiene y M1 conserva un AUC-ROC de 0.743, cuyo intervalo no se traslapa
-con el de A0.
+con el de A0. En esta evaluación los tres modelos se evaluaron con umbral 0.5, como registra
+\nolinkurl{reportes/resultados_analisis3.csv}, y no con el umbral que maximiza $F_1$ que el
+diseño de prueba y \nolinkurl{src/augurium/experimentos.py} prevén para M1; el repositorio no
+documenta el motivo, así que se trata como una diferencia de procedimiento. Por ello el $F_1$
+y la exactitud balanceada de M1 en el Análisis~3 no son directamente comparables con los del
+Análisis~1, mientras que AUC-ROC, AUC-PR y \emph{lift} no dependen del umbral.
 
 \begin{table}[H]
       \centering
@@ -847,8 +858,9 @@ con el de A0.
             \bottomrule
       \end{tabular*}
       \caption{Desempeño en la prueba temporal (33\,052 estudios iniciados en 2013--2017) con
-            intervalo bootstrap percentil al 95\,\%. El archivo de resultados registra umbral
-            0.5 para los tres modelos.}
+            intervalo bootstrap percentil al 95\,\%. Los tres modelos se evaluaron con umbral
+            0.5, por lo que $F_1$ no es comparable con el de la Tabla~\ref{tab:resultados1};
+            AUC-ROC, AUC-PR y \emph{lift} no dependen del umbral.}
       \label{tab:resultados3}
 \end{table}
 
@@ -965,7 +977,8 @@ comunicar el riesgo a un comité requiere calibrar las probabilidades.
             razonable, pero no sustituye la implementación completa.
       \item \textbf{Ajuste de hiperparámetros dentro de las particiones de evaluación.} Los
             hiperparámetros se eligieron en la partición (0, 0) y se reutilizaron en las 25,
-            en lugar de usar un conjunto de ajuste separado del 10\,\%. Los estudios de esa
+            en lugar de usar el conjunto de ajuste separado del 10\,\% que pedía la decisión
+            D6. Los estudios de esa
             partición aparecen en la prueba de las otras 24; el sesgo, si existe, afecta a
             todos los escalones por igual.
       \item \textbf{Fuga reducida, no nula.} Sin el historial de versiones no puede
@@ -976,6 +989,10 @@ comunicar el riesgo a un comité requiere calibrar las probabilidades.
       \item \textbf{Vocabulario de terminación en los Análisis 1 y 2.} Se conservó por
             comparabilidad con la referencia, lo que puede inflar el aporte del texto en esos
             análisis; el Análisis~3 lo elimina y M1 sigue siendo el mejor modelo.
+      \item \textbf{Sin análisis de sensibilidad en el Análisis 3.} La decisión D5 preveía
+            repetir el Análisis~3 sin los campos que cambian después del registro; ese
+            análisis no se realizó, por lo que no se cuantifica cuánto depende el desempeño de
+            esos campos.
       \item \textbf{Población de prueba temporal.} Los estudios de 2013--2017 sin estado final
             se excluyen, por lo que los estudios largos están subrepresentados.
       \item \textbf{Segundo anotador no humano.} La validación de la etiqueta del Análisis~2
@@ -1027,6 +1044,7 @@ se obtiene de los archivos indicados en la Tabla~\ref{tab:fuentes}.
             Tabla~\ref{tab:comparacion} y corrección de Holm    & \nolinkurl{reportes/comparacion_analisis1.csv}, \nolinkurl{reportes/comparacion_analisis2.csv}, \nolinkurl{reportes/holm_analisis1.csv}, \nolinkurl{reportes/holm_analisis2.csv} \\
             Tabla~\ref{tab:resultados3}, Figura~\ref{fig:lift}  & \nolinkurl{reportes/bootstrap_analisis3.csv}, \nolinkurl{reportes/comparacion_analisis3.csv} \\
             Figura~\ref{fig:shap}                               & \nolinkurl{reportes/shap_bloques.csv}, \nolinkurl{reportes/shap_importancia_global.csv} \\
+            Cuaderno del flujo CRISP-DM                         & \nolinkurl{notebooks/augurium_clinicum.ipynb} \\
             \bottomrule
       \end{tabularx}
       \caption{Correspondencia entre los resultados del artículo y los archivos del repositorio.}
@@ -1035,10 +1053,14 @@ se obtiene de los archivos indicados en la Tabla~\ref{tab:fuentes}.
 
 \section*{Contribución de los autores}
 
-E.\,O.\ Cruz Gutiérrez: ingeniería de datos (extracción, capas plata y oro, cohortes).
-A.\,M.\ Martínez Muñoz: comprensión de los datos, cubo OLAP, construcción de variables y
-representaciones de texto. I.\ Munive Ramírez: diseño de la prueba, modelado y análisis
-estadístico. Los tres autores redactaron la discusión, las limitaciones y las conclusiones, y
+E.\,O.\ Cruz Gutiérrez: comprensión del negocio, exploración y cubo OLAP, implementación de
+M0 (640 variables), arbitraje de la etiqueta del Análisis~2, corrida del Análisis~2, pruebas
+estadísticas y módulo de predicción. A.\,M.\ Martínez Muñoz: capa oro, representaciones de
+PubMedBERT, escalera de ablación A0--M1, corridas de los Análisis~1 y~3, bootstrap del
+criterio de negocio e interpretabilidad SHAP; primer anotador de la etiqueta del Análisis~2.
+I.\ Munive Ramírez: extracción de AACT (capa bronce), capa plata, selección de cohortes,
+diseño de la evaluación, infraestructura de etiquetado, bitácora de calidad y revisión del
+artículo. Los tres autores redactaron la discusión, las limitaciones y las conclusiones, y
 aprobaron la versión final.
 
 \section*{Agradecimientos}
