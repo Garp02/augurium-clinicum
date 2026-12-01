@@ -91,3 +91,27 @@ def test_intervalo_bootstrap_contiene_estimacion():
     puntaje = y + RNG.normal(0, 1, len(y))
     est, lo, hi = ev.intervalo_bootstrap(y, puntaje, roc_auc_score, n=200)
     assert lo < est < hi and hi - lo < 0.1
+
+
+def test_generar_reporte_comparativo_y_referencia(tmp_path):
+    ids, y = _datos(1500)
+    tabla = ev.asignar_particiones(ids, y)
+    senal = y + RNG.normal(0, 0.8, len(y))
+    filas = []
+    for rep, k, _, pru in ev.iterar_particiones(tabla):
+        p_m0 = 1 / (1 + np.exp(-(senal[pru] + RNG.normal(0, 1.4, len(pru)) - 0.5)))
+        p_a1 = 1 / (1 + np.exp(-(senal[pru] + RNG.normal(0, 0.8, len(pru)) - 0.5)))
+        p_m1 = 1 / (1 + np.exp(-(senal[pru] - 0.5)))
+        filas.append({"modelo": "M0_XGB", "repeticion": rep, "particion": k, **ev.calcular_metricas(y[pru], p_m0)})
+        filas.append({"modelo": "A0", "repeticion": rep, "particion": k, **ev.calcular_metricas(y[pru], p_m0)})
+        filas.append({"modelo": "A1", "repeticion": rep, "particion": k, **ev.calcular_metricas(y[pru], p_a1)})
+        filas.append({"modelo": "M1", "repeticion": rep, "particion": k, **ev.calcular_metricas(y[pru], p_m1)})
+
+    res = pd.DataFrame(filas)
+    salidas = ev.generar_reporte_comparativo(res, dir_salida=tmp_path, prefijo="prueba")
+    assert set(salidas.keys()) == {"resumen", "contraste_referencia", "comparacion_m0_vs_m1", "ablacion"}
+    assert (tmp_path / "resumen_prueba.csv").exists()
+    assert (tmp_path / "comparacion_m0_vs_m1_prueba.csv").exists()
+    assert (tmp_path / "contraste_referencia_prueba.csv").exists()
+    comp_m1 = salidas["comparacion_m0_vs_m1"].set_index("metrica")
+    assert bool(comp_m1.loc["auc_roc", "supera"]) is True

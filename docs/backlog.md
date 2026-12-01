@@ -82,8 +82,8 @@ flowchart TD
 
 > **Dependencia:** Requiere `[P1-M1]` y `[P1-I1]` terminados. *(No bloquea el desarrollo de código de la Fase P2).*
 
-- [ ] **[S1-1 | Omar | 3 PE]** Ejecutar `etiquetas.leer_anotaciones()` y `etiquetas.validar_reglas()`:
-  1. Resolver los desacuerdos entre Magno e Ibra en `etiquetado/desacuerdos.csv` (columna `consenso`).
+- [ ] **[S1-1 | Omar | 3 PE]** Ejecutar `python -m augurium.etiquetas` (`etiquetas.ejecutar_flujo_arbitraje()`, *flujo CLI y pruebas ya implementados*):
+  1. Resolver los desacuerdos entre Magno e Ibra en `etiquetado/desacuerdos.csv` (columna `consenso`, plantilla ciega).
   2. Verificar cumplimiento de criterios ($\kappa \ge 0.80$, precisión $\ge 0.90$, sensibilidad $\ge 0.85$). Si algún umbral no se cumple, refinar `TERMINOS_BAJO_RECLUTAMIENTO` y validar en la segunda muestra (`n = 200`, `config.TAMANIO_SEGUNDA_MUESTRA`).
   3. Guardar métricas en `reportes/validacion_etiquetas_a2.csv` y generar las 25 particiones estratificadas del Análisis 2 (`reportes/particiones_analisis2.parquet`).
 
@@ -126,8 +126,8 @@ flowchart TD
 > **Dependencia:** Requiere las salidas de S2 en `reportes/`.
 
 ### Carril Omar — Inferencia estadística y Despliegue (5 PE)
-- [ ] **[P3-O1 | Omar | 2 PE]** Generar tablas finales de evaluación para **Análisis 1 y 2** usando `evaluacion.resumir` y `evaluacion.comparar_modelos` (prueba *t* corregida de Nadeau y Bengio, IC 95 %, verificación de `supera = True` en AUC-ROC y AUC-PR, y contraste frente al AUC-ROC publicado `0.730` de Elkin y Zhu, 2021) en `reportes/comparacion_analisis1.csv` y `reportes/comparacion_analisis2.csv`.
-- [ ] **[P3-O2 | Omar | 3 PE]** Construir el **módulo de predicción de despliegue** (`src/augurium/prediccion.py` + `tests/test_prediccion.py`): interfaz limpia y CLI que recibe la ficha de un estudio registrado, devuelve su probabilidad de terminación anticipada, bandera de pertenencia al 20 % de mayor riesgo y los principales factores impulsores del riesgo.
+- [ ] **[P3-O1 | Omar | 2 PE]** Generar tablas finales de evaluación para **Análisis 1 y 2** con `python -m augurium.evaluacion` (`evaluacion.generar_reporte_comparativo()`, *código y pruebas ya implementados; pendiente correr al terminar S2*): prueba *t* corregida de Nadeau y Bengio, IC 95 %, verificación de `supera = True` en AUC-ROC y AUC-PR, y contraste frente al AUC-ROC publicado `0.730` de Elkin y Zhu (2021).
+- [x] **[P3-O2 | Omar | 3 PE]** Construir el **módulo de predicción de despliegue** (`src/augurium/prediccion.py` + `tests/test_prediccion.py`): interfaz `PredictorProtocolo` y CLI que recibe la ficha de un estudio registrado, descarta fuga temporal/léxica, devuelve su probabilidad de terminación anticipada, bandera de pertenencia al 20 % de mayor riesgo y los principales factores impulsores del riesgo (TreeSHAP).
 
 ### Carril Magno — Evaluación de negocio e Interpretabilidad SHAP (3 PE)
 - [ ] **[P3-M1 | Magno | 1 PE]** Calcular intervalos de confianza por **bootstrap estratificado** (1000 remuestreos, `evaluacion.intervalo_bootstrap`) sobre el conjunto de prueba temporal del **Análisis 3** y verificar formalmente el criterio de éxito del negocio (**Lift $\ge 2.0$ en el 20 % superior**) en `reportes/bootstrap_analisis3.csv`.

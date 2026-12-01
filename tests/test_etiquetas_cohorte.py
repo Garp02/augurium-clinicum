@@ -66,3 +66,72 @@ def test_pais_principal_desempate_y_respaldo():
     assert p.loc["A", "pais_principal"] == "Mexico"  # empate 2-2, Mexico listado primero
     assert p.loc["B", "pais_principal"] == "France"
     assert p.loc["C", "pais_principal"] == "Italy" and p.loc["C", "fuente_pais"] == "countries"
+
+
+def test_flujo_arbitraje_ciego_y_particiones_a2(tmp_path):
+    dir_et = tmp_path / "etiquetado"
+    dir_rep = tmp_path / "reportes"
+    dir_et.mkdir()
+
+    # 1. Anotación incompleta detectada sin excepción abrupta
+    pd.DataFrame({
+        "nct_id": ["NCT1", "NCT2", "NCT3", "NCT4"],
+        "why_stopped": ["Slow accrual", "Sponsor decision", "Poor enrollment", "Safety"],
+        "bajo_reclutamiento": [1, 0, "", 0],
+    }).to_csv(dir_et / "muestra_magno.csv", index=False)
+    pd.DataFrame({
+        "nct_id": ["NCT1", "NCT2", "NCT3", "NCT4"],
+        "why_stopped": ["Slow accrual", "Sponsor decision", "Poor enrollment", "Safety"],
+        "bajo_reclutamiento": [1, 0, 1, 0],
+    }).to_csv(dir_et / "muestra_ibrahim.csv", index=False)
+
+    r0 = etiquetas.ejecutar_flujo_arbitraje(dir_etiquetado=dir_et, dir_reportes=dir_rep)
+    assert r0["estado"] == "anotaciones_incompletas" and r0["faltantes"] == 1
+
+    # 2. Ambos anotadores completan con 1 desacuerdo en NCT4 -> genera desacuerdos.csv ciego
+    pd.DataFrame({
+        "nct_id": ["NCT1", "NCT2", "NCT3", "NCT4"],
+        "why_stopped": ["Slow accrual", "Sponsor decision", "Poor enrollment", "Safety"],
+        "bajo_reclutamiento": [1, 0, 1, 0],
+    }).to_csv(dir_et / "muestra_magno.csv", index=False)
+    pd.DataFrame({
+        "nct_id": ["NCT1", "NCT2", "NCT3", "NCT4"],
+        "why_stopped": ["Slow accrual", "Sponsor decision", "Poor enrollment", "Safety"],
+        "bajo_reclutamiento": [1, 0, 1, 1],
+    }).to_csv(dir_et / "muestra_ibrahim.csv", index=False)
+
+    # Mínimo 10 filas de acuerdo adicionales para superar kappa >= 0.80
+    filas_extra_m = pd.DataFrame({
+        "nct_id": [f"NCTX{i}" for i in range(12)],
+        "why_stopped": ["Low accrual" if i % 2 == 0 else "Funding ended" for i in range(12)],
+        "bajo_reclutamiento": [1 if i % 2 == 0 else 0 for i in range(12)],
+    })
+    pd.concat([pd.read_csv(dir_et / "muestra_magno.csv"), filas_extra_m], ignore_index=True).to_csv(
+        dir_et / "muestra_magno.csv", index=False
+    )
+    pd.concat([pd.read_csv(dir_et / "muestra_ibrahim.csv"), filas_extra_m], ignore_index=True).to_csv(
+        dir_et / "muestra_ibrahim.csv", index=False
+    )
+
+    r1 = etiquetas.ejecutar_flujo_arbitraje(dir_etiquetado=dir_et, dir_reportes=dir_rep)
+    assert r1["estado"] == "pendiente_consenso" and r1["n_desacuerdos"] == 1
+    desac_df = pd.read_csv(dir_et / "desacuerdos.csv")
+    assert "regla" not in desac_df.columns  # arbitraje estrictamente ciego
+
+    # 3. Omar resuelve el desacuerdo en consenso=0 -> valida reglas y guarda reportes
+    desac_df["consenso"] = [0]
+    desac_df.to_csv(dir_et / "desacuerdos.csv", index=False)
+
+    ruta_oro = tmp_path / "tabla_rep.parquet"
+    pd.DataFrame({
+        "nct_id": [f"NCT{i:04d}" for i in range(30)],
+        "terminado": [1] * 12 + [0] * 18,
+        "why_stopped": ["Slow accrual"] * 10 + ["Safety"] * 2 + [None] * 18,
+    }).to_parquet(ruta_oro, index=False)
+
+    r2 = etiquetas.ejecutar_flujo_arbitraje(
+        dir_etiquetado=dir_et, dir_reportes=dir_rep, ruta_cohorte_oro=ruta_oro
+    )
+    assert r2["estado"] == "validado" and r2["aceptadas"] is True
+    assert (dir_rep / "validacion_etiquetas_a2.csv").exists()
+    assert (dir_rep / "particiones_analisis2.parquet").exists()
