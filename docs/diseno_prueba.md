@@ -41,12 +41,12 @@ Equivalencia con la referencia (68 999 estudios, 11.46 % terminados): diferencia
 
 ## Métricas y criterio de éxito
 
-- Principales: **AUC-ROC** y **AUC-PR** (`average_precision_score`). Secundarias: exactitud
-  balanceada y F1 de la clase terminado. Negocio: **lift en el 20 % superior**.
-- **M1 supera a M0** en una métrica si la diferencia media en las 25 particiones es positiva y su
-  IC al 95 % con la prueba t corregida de Nadeau y Bengio (factor 1/25 + 0.25) no incluye el cero
-  (`evaluacion.comparar_modelos`).
-- **Éxito de negocio:** lift $\geq 2.0$ en el conjunto de prueba temporal del Análisis 3.
-- Análisis 3: IC por bootstrap percentil con 1000 remuestreos estratificados por clase
-  (`evaluacion.intervalo_bootstrap`).
+- **Hipótesis principal única (D9):** `A3 (M1)` supera a `A0` (ensamble XGBoost de M0) en **AUC-ROC** en el **Análisis 1**.
+- **Comparaciones secundarias y multiplicidad:** las demás comparaciones (`AUC-PR`, exactitud balanceada, F1, `lift_20` y escalones intermedios `A0→A1→A2→A3`) se reportan con **corrección de Holm** sobre los valores *p*.
+- Principales: **AUC-ROC** y **AUC-PR** (`average_precision_score`). Secundarias: exactitud balanceada y F1 de la clase terminado. Negocio: **lift en el 20 % superior**.
+- **M1 supera a M0** en una métrica si la diferencia media en las 25 particiones es positiva y su IC al 95 % con la prueba t corregida de Nadeau y Bengio (factor 1/25 + 0.25) no incluye el cero (`evaluacion.comparar_modelos`).
+- **Éxito de negocio (D8):** **éxito** si la estimación puntual de `lift_20 ≥ 2.0` en el conjunto de prueba temporal del Análisis 3; **éxito robusto** si además el límite inferior del IC al 95 % (bootstrap percentil estratificado, 1000 remuestreos) es `≥ 2.0`.
+- **Variables prohibidas en TODOS los análisis (H11, H12):** `enrollment`, `enrollment_type`, `enrollment_por_sitio`, `completion_date`, `completion_date_type`, `primary_completion_date`, `primary_completion_date_type`, `duracion_planeada_dias`, `actual_duration`, `fechas_inconsistentes`, `primary_completion_inconsistente`, `why_stopped`, `last_known_status`, `limitations_and_caveats`, `results_first_*`, `were_results_reported`, `months_to_report_results`, `number_of_sae_subjects`, `number_of_nsae_subjects`, `facility_status`.
+- **Ajuste de hiperparámetros (D6):** conjunto de ajuste estratificado del **10 %** excluido de las 25 particiones de evaluación.
+- **Instantánea oficial (D1):** extracción AACT `2026-11-30T19:28:50`, verificada mediante SHA-256 contra `reportes/manifiesto_bronce.json`.
 - Referencia externa: AUC-ROC publicado 0.730.
