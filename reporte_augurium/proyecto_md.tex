@@ -1,103 +1,37 @@
-\documentclass[12pt]{article}
-
-\setlength{\parskip}{4mm}
+\documentclass[11pt]{article}
 
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
-\usepackage{tcolorbox}
-\usepackage{multirow}
-\usepackage[spanish, es-tabla, es-nodecimaldot]{babel}
-\IfFileExists{montserrat.sty}{%
-    \usepackage[defaultfam,tabular,lining]{montserrat}%
-    \newcommand{\ligera}{\fontseries{l}\selectfont}%
-}{%
-    \newcommand{\ligera}{}%
-}
-
-\usepackage[top=2.5cm, bottom=2.5cm, left=1.7cm, right=1.7cm]{geometry}
-\usepackage{amsmath, amsthm, amsfonts, amssymb, enumitem, float}
-\usepackage{booktabs, array, tabularx}
-\usepackage[table]{xcolor}
+\usepackage{lmodern}
+\usepackage[english, spanish, es-tabla, es-nodecimaldot]{babel}
+\usepackage{amsmath}
+\usepackage[top=2.5cm, bottom=2.5cm, left=2.0cm, right=2.0cm]{geometry}
+\usepackage{enumitem, float}
+\usepackage{booktabs, array, tabularx, multirow}
+\usepackage{xcolor}
 \usepackage{graphicx}
-\graphicspath{{./} {Img/} {../reportes/figuras/}}
-\usepackage{fancyhdr}
+\graphicspath{{./} {Img/}}
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta, positioning, calc, fit, backgrounds}
 \usepackage{pgfplots}
 \pgfplotsset{compat=1.18, /pgf/number format/assume math mode=true}
-
-% Pies de figura y tabla: más legibles y con aire respecto al contenido
-\usepackage{caption}
-\captionsetup{font=small, labelfont={bf,color=iimasblue}, margin=0.6cm, skip=8pt}
-\setlength{\textfloatsep}{14pt plus 2pt minus 2pt}
-\setlength{\intextsep}{14pt plus 2pt minus 2pt}
-
-% Paleta oficial (del logotipo del IIMAS)
-\definecolor{iimasblack}{HTML}{1D1D1B}  % Pantone Black C
-\definecolor{iimasblue}{HTML}{312783}   % Pantone Blue 072 C
-\definecolor{iimasorange}{HTML}{E94E1B} % Pantone Orange 021 C
-\definecolor{iimaspurple}{HTML}{5A2673} % Pantone 2597 C
-\definecolor{iimasgold}{HTML}{CC9966}   % complementario: oro
-\definecolor{iimasgreen}{HTML}{AACD6D}  % complementario: verde
-\definecolor{bandgray}{HTML}{D3D2D2}    % banda gris de la guía (muestreado)
-\definecolor{captiongray}{HTML}{8A8A8A} % texto de etiquetas (aprox.)
-\definecolor{rowgray}{HTML}{F2F2F2}
-
-% Listados de código
-\usepackage{listings}
-\lstset{
-    basicstyle=\ttfamily\small,
-    columns=fullflexible,
-    breaklines=true,
-    frame=single,
-    backgroundcolor=\color{rowgray}
-}
-
-\pagestyle{fancy}
-\setlength{\headheight}{15pt}
-\fancyhf{}
-\fancyhead[L]{\small\color{captiongray}Proyecto Minería de Datos}
-\fancyhead[R]{\small\color{captiongray}\nouppercase{\rightmark}}
-\fancyfoot[C]{\small\thepage}
-\renewcommand{\headrulewidth}{0.4pt}
-\renewcommand{\sectionmark}[1]{\markright{#1}}
-
-\usepackage{titlesec}
-\titleformat{\section}{\Large\bfseries\color{iimasblue}}{\thesection}{0.6em}{}
-\titleformat{\subsection}{\large\bfseries\color{iimaspurple}}{\thesubsection}{0.6em}{}
-
-% Más espacio para los números de sección de dos dígitos en el índice
-\usepackage{etoolbox}
-\makeatletter
-\patchcmd{\l@section}{1.5em}{2.1em}{}{}
-\makeatother
-
-\newcommand{\QED}{\begin{flushright}$\blacksquare$\end{flushright}}
-\newcommand{\etiqueta}[1]{{\bfseries\scriptsize\color{captiongray}\MakeUppercase{#1}}}
-% Cuadro para explicaciones en tono más ligero
-\newtcolorbox{nota}[1][En pocas palabras]{colback=iimasgold!10, colframe=iimasgold,
-    boxrule=0.5pt, arc=2pt, left=6pt, right=6pt, top=4pt, bottom=4pt,
-    fonttitle=\bfseries\small, coltitle=iimasblack, title={#1}, fontupper=\small}
-\newcommand{\por}[1]{\textcolor{iimasorange}{\textbf{[por verificar: #1]}}}
-
-% Hiperreferencias al final para evitar conflictos
-\usepackage[colorlinks]{hyperref}
+\usepackage[hidelinks]{hyperref}
 \hypersetup{
-    colorlinks = true,
-    linkcolor  = black,
-    urlcolor   = iimasblue,
-    citecolor  = iimaspurple,
-    filecolor  = black,
-    pdftitle   = {Augurium Clinicum: predicción de la terminación anticipada de estudios clínicos},
-    pdfauthor  = {Cruz Gutiérrez Edgar Omar; Martínez Muñoz Alan Magno; Munive Ramírez Ibrahim}
+    pdftitle  = {Predicción de la terminación anticipada de estudios clínicos registrados en ClinicalTrials.gov},
+    pdfauthor = {Cruz Gutiérrez Edgar Omar; Martínez Muñoz Alan Magno; Munive Ramírez Ibrahim}
 }
+
+\title{Predicción de la terminación anticipada de estudios clínicos registrados en
+    ClinicalTrials.gov: replicación y mejora de un modelo de referencia}
+\author{Edgar Omar Cruz Gutiérrez \and Alan Magno Martínez Muñoz \and Ibrahim Munive Ramírez\\[4pt]
+    \small Licenciatura en Ciencia de Datos, Instituto de Investigaciones en Matemáticas
+    Aplicadas y en Sistemas\\
+    \small Universidad Nacional Autónoma de México}
+\date{}
 
 \begin{document}
 
-\input{portada.tex}
-
-\tableofcontents
-\newpage
+\maketitle
 
 \input{cuerpo.tex}
 
