@@ -23,6 +23,7 @@ from scipy import sparse
 from xgboost import XGBClassifier
 
 from augurium import config as cfg
+from augurium import etiquetas
 from augurium import evaluacion as ev
 from augurium import interpretabilidad as interp
 from augurium import modelos
@@ -159,6 +160,37 @@ def correr_analisis1(params_xgb: dict | None = None) -> tuple[pd.DataFrame, pd.D
     return res, comp_df
 
 
+def correr_analisis2(params_xgb: dict | None = None) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Ejecuta Análisis 2 (terminación por bajo reclutamiento) en las 25 particiones de A2."""
+    df_rep = pd.read_parquet(cfg.ORO / "tabla_replicacion.parquet")
+    df_a2 = etiquetas.etiqueta_analisis2(df_rep).sort_values("nct_id").reset_index(drop=True)
+    emb = pd.read_parquet(ruta_embeddings("tabla_replicacion"))
+    emb = emb[emb["nct_id"].isin(set(df_a2["nct_id"]))].reset_index(drop=True)
+    particiones = pd.read_parquet(cfg.REPORTES / "particiones_analisis2.parquet")
+
+    if params_xgb is None:
+        ruta_hp = cfg.REPORTES / "hiperparametros_m1.json"
+        params_xgb = json.loads(ruta_hp.read_text()) if ruta_hp.exists() else {}
+
+    specs = _especificaciones_ablacion(params_xgb)
+    print(f"Corriendo Análisis 2 ({len(specs)} modelos x 25 particiones, n={len(df_a2):,})...", flush=True)
+    res = modelos.evaluar_cv_repetida(df_a2, particiones, specs, objetivo="bajo_reclutamiento", embeddings=emb)
+    res.to_csv(cfg.REPORTES / "resultados_analisis2.csv", index=False)
+
+    comps = []
+    for base in ("A0", "A1", "A2"):
+        c = ev.comparar_modelos(res, base, "A3_M1")
+        c.insert(0, "referencia", base)
+        c.insert(1, "propuesto", "A3_M1")
+        comps.append(c)
+    comp_df = pd.concat(comps, ignore_index=True)
+    comp_df.to_csv(cfg.REPORTES / "comparacion_analisis2.csv", index=False)
+
+    print("Resumen Análisis 2 (media en 25 particiones):")
+    print(ev.resumir(res).round(4), flush=True)
+    return res, comp_df
+
+
 def correr_analisis3_y_shap(params_xgb: dict | None = None, correr_shap: bool = True) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Ejecuta Análisis 3 temporal libre de fuga, bootstrap 1000x y TreeSHAP sobre M1."""
     df = pd.read_parquet(cfg.ORO / "tabla_temporal.parquet")
@@ -262,13 +294,15 @@ def correr_analisis3_y_shap(params_xgb: dict | None = None, correr_shap: bool = 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--todo", action="store_true", help="Ejecuta Análisis 1, Análisis 3 y SHAP")
-    parser.add_argument("--analisis", choices=("1", "3"), default=None)
+    parser.add_argument("--todo", action="store_true", help="Ejecuta Análisis 1, Análisis 2, Análisis 3 y SHAP")
+    parser.add_argument("--analisis", choices=("1", "2", "3"), default=None)
     parser.add_argument("--shap", action="store_true")
     args = parser.parse_args()
 
     if args.todo or args.analisis == "1":
         correr_analisis1()
+    if args.todo or args.analisis == "2":
+        correr_analisis2()
     if args.todo or args.analisis == "3":
         correr_analisis3_y_shap(correr_shap=(args.todo or args.shap))
 
