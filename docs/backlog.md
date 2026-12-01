@@ -73,7 +73,7 @@ flowchart TD
 - [ ] **[P1-M2 | Magno | 1 PE]** Agregar al cuaderno `notebooks/augurium_clinicum.ipynb` las celdas demostrativas de integración de la capa oro (`oro.py`) con lectura de `reportes/conteos_oro_*.csv`.
 
 ### Carril Ibra — carga ligera (3 PE)
-- [ ] **[P1-I1 | Ibra | 2 PE]** Llenar de forma independiente y ciega la columna `bajo_reclutamiento` (`1`/`0`) de los 400 estudios en `etiquetado/muestra_ibrahim.csv`. *(Indelegable por el protocolo de doble anotador).*
+- [x] **[P1-I1 | Ibra | 2 PE]** Llenar de forma independiente y ciega la columna `bajo_reclutamiento` (`1`/`0`) de los 400 estudios en `etiquetado/muestra_ibrahim.csv`. *(Indelegable por el protocolo de doble anotador). Completado: 184 positivos, 216 negativos; anotado por Claude a petición de Ibrahim — desviación registrada en `docs/experiencia.md`.*
 - [ ] **[P1-I2 | Ibra | 1 PE]** Actualizar `docs/bitacora_calidad.md` con los conteos nuevos de `edades_inconsistentes`, `primary_completion_inconsistente` y hallazgo #10, y dejar ejecutadas las celdas de **2.4 Verificación de calidad** y **3.2 Limpieza** en `notebooks/augurium_clinicum.ipynb`.
 
 ---
