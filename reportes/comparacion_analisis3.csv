@@ -1,0 +1,6 @@
+referencia,propuesto,metrica,diferencia,ic_inferior,ic_superior,p_bilateral,supera
+A0,A3_M1,auc_roc,0.021752,0.015932,0.027451,0.001,True
+A0,A3_M1,auc_pr,0.021521,0.014001,0.029437,0.001,True
+A0,A3_M1,exactitud_balanceada,0.006121,-0.001185,0.013732,0.104,False
+A0,A3_M1,f1,0.018623,0.011366,0.026235,0.001,True
+A0,A3_M1,lift_20,0.099883,0.036444,0.170105,0.004,True

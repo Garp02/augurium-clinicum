@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.26 (TeX Live 2025/dev/Debian) (preloaded format=pdflatex 2025.12.17)  1 DEC 2026 01:31
+This is pdfTeX, Version 3.141592653-2.6-1.40.26 (TeX Live 2025/dev/Debian) (preloaded format=pdflatex 2025.12.17)  1 DEC 2026 05:48
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -1301,85 +1301,85 @@ LaTeX Info: Redefining \. on input line 100.
 LaTeX Info: Redefining \% on input line 100.
 [3] (./cuerpo.tex
 LaTeX Font Info:    Font shape `T1/Montserrat-TLF/regular/it' will be
-(Font)              scaled to size 12.0pt on input line 25.
+(Font)              scaled to size 12.0pt on input line 24.
 
 
-LaTeX Info: Redefining \. on input line 56.
-LaTeX Info: Redefining \% on input line 56.
+LaTeX Info: Redefining \. on input line 55.
+LaTeX Info: Redefining \% on input line 55.
 [4] (/usr/share/texlive/texmf-dist/tex/latex/montserrat/TS1Montserrat-TLF.fd)
 LaTeX Font Info:    Font shape `T1/Montserrat-TLF/regular/it' will be
-(Font)              scaled to size 10.95pt on input line 106.
+(Font)              scaled to size 10.95pt on input line 105.
 LaTeX Font Info:    Font shape `T1/Montserrat-TLF/regular/n' will be
-(Font)              scaled to size 10.0pt on input line 115.
+(Font)              scaled to size 10.0pt on input line 114.
 LaTeX Font Info:    Font shape `T1/Montserrat-TLF/bold/n' will be
-(Font)              scaled to size 10.0pt on input line 115.
+(Font)              scaled to size 10.0pt on input line 114.
 LaTeX Font Info:    Font shape `T1/Montserrat-TLF/regular/it' will be
-(Font)              scaled to size 10.0pt on input line 123.
+(Font)              scaled to size 10.0pt on input line 122.
 
 
-LaTeX Info: Redefining \. on input line 130.
-LaTeX Info: Redefining \% on input line 130.
+LaTeX Info: Redefining \. on input line 129.
+LaTeX Info: Redefining \% on input line 129.
 [5{/usr/share/texlive/texmf-dist/fonts/enc/dvips/montserrat/zmo_ro7vi7.enc}]
 
 LaTeX Font Warning: Font shape `T1/cmtt/regular/n' undefined
-(Font)              using `T1/cmtt/m/n' instead on input line 131.
+(Font)              using `T1/cmtt/m/n' instead on input line 130.
 
 
 
-LaTeX Info: Redefining \. on input line 163.
-LaTeX Info: Redefining \% on input line 163.
+LaTeX Info: Redefining \. on input line 162.
+LaTeX Info: Redefining \% on input line 162.
 [6{/usr/share/texmf/fonts/enc/dvips/cm-super/cm-super-t1.enc}]
 LaTeX Font Info:    Font shape `T1/Montserrat-TLF/bold/it' will be
-(Font)              scaled to size 10.95pt on input line 164.
+(Font)              scaled to size 10.95pt on input line 163.
 
 
-LaTeX Info: Redefining \. on input line 207.
-LaTeX Info: Redefining \% on input line 207.
+LaTeX Info: Redefining \. on input line 206.
+LaTeX Info: Redefining \% on input line 206.
 [7]
 
-LaTeX Info: Redefining \. on input line 279.
-LaTeX Info: Redefining \% on input line 279.
+LaTeX Info: Redefining \. on input line 278.
+LaTeX Info: Redefining \% on input line 278.
 [8]
 
-LaTeX Info: Redefining \. on input line 297.
-LaTeX Info: Redefining \% on input line 297.
+LaTeX Info: Redefining \. on input line 296.
+LaTeX Info: Redefining \% on input line 296.
 [9]
 <../reportes/figuras/olap_tasa_por_fase.png, id=258, 607.068pt x 350.911pt>
 File: ../reportes/figuras/olap_tasa_por_fase.png Graphic file (type png)
 <use ../reportes/figuras/olap_tasa_por_fase.png>
 Package pdftex.def Info: ../reportes/figuras/olap_tasa_por_fase.png  used on in
-put line 315.
+put line 314.
 (pdftex.def)             Requested size: 445.09833pt x 257.28732pt.
 
 
-LaTeX Info: Redefining \. on input line 328.
-LaTeX Info: Redefining \% on input line 328.
+LaTeX Info: Redefining \. on input line 327.
+LaTeX Info: Redefining \% on input line 327.
 [10 <../reportes/figuras/olap_tasa_por_fase.png>]
 <../reportes/figuras/olap_heatmap_fase_sector.png, id=266, 452.892pt x 457.71pt
 >
 File: ../reportes/figuras/olap_heatmap_fase_sector.png Graphic file (type png)
 <use ../reportes/figuras/olap_heatmap_fase_sector.png>
 Package pdftex.def Info: ../reportes/figuras/olap_heatmap_fase_sector.png  used
- on input line 344.
+ on input line 343.
 (pdftex.def)             Requested size: 320.88208pt x 324.30591pt.
 
 
-LaTeX Info: Redefining \. on input line 356.
-LaTeX Info: Redefining \% on input line 356.
+LaTeX Info: Redefining \. on input line 355.
+LaTeX Info: Redefining \% on input line 355.
 [11 <../reportes/figuras/olap_heatmap_fase_sector.png>]
 
-LaTeX Info: Redefining \. on input line 392.
-LaTeX Info: Redefining \% on input line 392.
+LaTeX Info: Redefining \. on input line 391.
+LaTeX Info: Redefining \% on input line 391.
 [12]
 
-LaTeX Info: Redefining \. on input line 455.
-LaTeX Info: Redefining \% on input line 455.
+LaTeX Info: Redefining \. on input line 454.
+LaTeX Info: Redefining \% on input line 454.
 [13]
 
-LaTeX Info: Redefining \. on input line 510.
-LaTeX Info: Redefining \% on input line 510.
+LaTeX Info: Redefining \. on input line 509.
+LaTeX Info: Redefining \% on input line 509.
 [14]
-Underfull \hbox (badness 4036) in paragraph at lines 566--566
+Underfull \hbox (badness 4036) in paragraph at lines 565--565
 [][]\T1/Montserrat-TLF/bold/n/10.95 Tabla 6[][]: []|\T1/Montserrat-TLF/regular/
 n/10.95 Es-tu-dios con vo-ca-bu-la-rio de ter-mi-na-ción en ca-da tex-to ($\T1/
 cmtt/regular/n/10.95 reportes / fuga _
@@ -1387,78 +1387,78 @@ cmtt/regular/n/10.95 reportes / fuga _
 
 
 
-LaTeX Info: Redefining \. on input line 569.
-LaTeX Info: Redefining \% on input line 569.
+LaTeX Info: Redefining \. on input line 575.
+LaTeX Info: Redefining \% on input line 575.
 [15]
 
-LaTeX Info: Redefining \. on input line 610.
-LaTeX Info: Redefining \% on input line 610.
+LaTeX Info: Redefining \. on input line 626.
+LaTeX Info: Redefining \% on input line 626.
 [16]
 
-LaTeX Info: Redefining \. on input line 669.
-LaTeX Info: Redefining \% on input line 669.
+LaTeX Info: Redefining \. on input line 667.
+LaTeX Info: Redefining \% on input line 667.
 [17]
-Underfull \hbox (badness 10000) in paragraph at lines 703--703
+Underfull \hbox (badness 10000) in paragraph at lines 701--701
 []|\T1/Montserrat-TLF/regular/n/10.95 XGBoost úni-co con apren-di-za-je sen-si-
 ble al cos-to
  []
 
 
 
-LaTeX Info: Redefining \. on input line 707.
-LaTeX Info: Redefining \% on input line 707.
+LaTeX Info: Redefining \. on input line 705.
+LaTeX Info: Redefining \% on input line 705.
 [18]
 
-LaTeX Info: Redefining \. on input line 732.
-LaTeX Info: Redefining \% on input line 732.
+LaTeX Info: Redefining \. on input line 730.
+LaTeX Info: Redefining \% on input line 730.
 [19]
 LaTeX Font Info:    Font shape `T1/Montserrat-TLF/regular/n' will be
-(Font)              scaled to size 8.0pt on input line 743.
+(Font)              scaled to size 8.0pt on input line 741.
 LaTeX Font Info:    Font shape `T1/Montserrat-TLF/regular/n' will be
-(Font)              scaled to size 6.0pt on input line 743.
-Package pgfplots info on input line 793: Using 'lua backend=false' for axis: x 
+(Font)              scaled to size 6.0pt on input line 741.
+Package pgfplots info on input line 791: Using 'lua backend=false' for axis: x 
 coord trafo unsupported.
 
 
-LaTeX Info: Redefining \. on input line 812.
-LaTeX Info: Redefining \% on input line 812.
+LaTeX Info: Redefining \. on input line 810.
+LaTeX Info: Redefining \% on input line 810.
 [20]
 
-LaTeX Info: Redefining \. on input line 858.
-LaTeX Info: Redefining \% on input line 858.
+LaTeX Info: Redefining \. on input line 850.
+LaTeX Info: Redefining \% on input line 850.
 [21]
 
-LaTeX Info: Redefining \. on input line 917.
-LaTeX Info: Redefining \% on input line 917.
+LaTeX Info: Redefining \. on input line 916.
+LaTeX Info: Redefining \% on input line 916.
 [22]
-<../reportes/figuras/shap_importancia_global_m1.png, id=381, 650.43pt x 462.528
+
+LaTeX Info: Redefining \. on input line 982.
+LaTeX Info: Redefining \% on input line 982.
+[23]
+<../reportes/figuras/shap_importancia_global_m1.png, id=388, 650.43pt x 462.528
 pt>
 File: ../reportes/figuras/shap_importancia_global_m1.png Graphic file (type png
 )
 <use ../reportes/figuras/shap_importancia_global_m1.png>
 Package pdftex.def Info: ../reportes/figuras/shap_importancia_global_m1.png  us
-ed on input line 979.
+ed on input line 985.
 (pdftex.def)             Requested size: 455.45164pt x 323.88736pt.
 
 
-LaTeX Info: Redefining \. on input line 985.
-LaTeX Info: Redefining \% on input line 985.
-[23]
-
-LaTeX Info: Redefining \. on input line 1005.
-LaTeX Info: Redefining \% on input line 1005.
+LaTeX Info: Redefining \. on input line 1008.
+LaTeX Info: Redefining \% on input line 1008.
 [24 <../reportes/figuras/shap_importancia_global_m1.png>]
 
-LaTeX Info: Redefining \. on input line 1052.
-LaTeX Info: Redefining \% on input line 1052.
+LaTeX Info: Redefining \. on input line 1057.
+LaTeX Info: Redefining \% on input line 1057.
 [25]
 
-LaTeX Info: Redefining \. on input line 1073.
-LaTeX Info: Redefining \% on input line 1073.
+LaTeX Info: Redefining \. on input line 1078.
+LaTeX Info: Redefining \% on input line 1078.
 [26]
 
-LaTeX Info: Redefining \. on input line 1125.
-LaTeX Info: Redefining \% on input line 1125.
+LaTeX Info: Redefining \. on input line 1126.
+LaTeX Info: Redefining \% on input line 1126.
 [27]
 Underfull \hbox (badness 1533) in paragraph at lines 1137--1138
 []\T1/Montserrat-TLF/regular/n/12 Clinical Trials Trans-for-ma-tion Initia-ti-v
@@ -1468,8 +1468,8 @@ e, \T1/Montserrat-TLF/regular/it/12 AACT: Ag-gre-ga-te Analy-sis of Cli-ni-cal-
 
 
 
-LaTeX Info: Redefining \. on input line 1165.
-LaTeX Info: Redefining \% on input line 1165.
+LaTeX Info: Redefining \. on input line 1171.
+LaTeX Info: Redefining \% on input line 1171.
 [28])
 
 LaTeX Info: Redefining \. on input line 104.
@@ -1492,7 +1492,7 @@ Package rerunfilecheck Info: File `proyecto_md.out' has not changed.
 Here is how much of TeX's memory you used:
  41017 strings out of 473197
  928356 string characters out of 5718604
- 1428019 words of memory out of 5000000
+ 1427050 words of memory out of 5000000
  63524 multiletter control sequences out of 15000+600000
  899741 words of font info for 114 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
@@ -1513,10 +1513,10 @@ f-dist/fonts/type1/public/amsfonts/cm/cmsy7.pfb></usr/share/texlive/texmf-dist/
 fonts/type1/public/amsfonts/symbols/msam10.pfb></usr/share/texmf/fonts/type1/pu
 blic/cm-super/sftt1000.pfb></usr/share/texmf/fonts/type1/public/cm-super/sftt10
 95.pfb></usr/share/texmf/fonts/type1/public/cm-super/sftt1200.pfb>
-Output written on build/proyecto_md.pdf (29 pages, 950393 bytes).
+Output written on build/proyecto_md.pdf (29 pages, 950012 bytes).
 PDF statistics:
- 527 PDF objects out of 1000 (max. 8388607)
- 436 compressed objects within 5 object streams
+ 528 PDF objects out of 1000 (max. 8388607)
+ 437 compressed objects within 5 object streams
  103 named destinations out of 1000 (max. 500000)
  310 words of extra memory for PDF output out of 10000 (max. 10000000)
 

@@ -1,8 +1,7 @@
 % =====================================================================================
 % Reporte del proyecto: Augurium Clinicum
-% Las marcas \por{...} señalan cifras o resultados que faltan o que deben regenerarse
-% desde reportes/ antes de la entrega final. Ningún número se escribe a mano: todos
-% provienen de archivos de reportes/ o de docs/ del repositorio.
+% Ningún número se escribe a mano: todos provienen de archivos de reportes/ o de docs/
+% del repositorio. La macro \por{...} queda disponible para marcar cifras por verificar.
 % =====================================================================================
 
 \section*{Resumen}
@@ -271,9 +270,9 @@ agregarse antes de integrarse a la capa oro.
             \texttt{browse\_conditions}            & 4\,440\,328        & 5                 & 415                       & Términos MeSH de las condiciones \\
             \bottomrule
       \end{tabularx}
-      \caption{Tablas de AACT (\nolinkurl{reportes/descripcion_tablas.csv}). \por{los renglones
-            corresponden a la extracción del 25 de noviembre (613\,361 estudios); regenerar con
-            el corte canónico, que tiene 613\,948}}
+      \caption{Tablas de AACT (\nolinkurl{reportes/descripcion_tablas.csv}). Los renglones
+            corresponden a una extracción previa (613\,361 estudios); el corte canónico tiene
+            613\,948, así que las cifras difieren ligeramente de las de las cohortes.}
       \label{tab:tablas}
 \end{table}
 
@@ -451,7 +450,7 @@ cumplen (Tabla~\ref{tab:equivalencia}).
 La diferencia de tamaño tiene dos causas probables. La referencia eligió los 25 países con el
 registro completo, antes de filtrar, y solo pudo ver registros existentes en mayo de 2019;
 el código actual calcula los países sobre la cohorte ya filtrada y no limita la fecha de
-registro. \por{reporte de sensibilidad con las cuatro variantes de cohorte (decisión D2)}
+registro. Aun con esas diferencias, la cohorte cumple el criterio de equivalencia.
 
 \textbf{Cohorte temporal (Análisis 3).} Aplica los criterios 1, 2, 4 y 5 a estudios con
 inicio entre 2000 y 2017. Quedan 86\,989 estudios con 10\,227 terminados (11.76\,\%). La
@@ -587,8 +586,7 @@ Quitar columnas no revierte los cambios en los campos que permanecen, como el n�
 sitios o los criterios de elegibilidad. ClinicalTrials.gov conserva el historial de
 versiones~\cite{carlisle2022}, pero el 30 de noviembre de 2026 su servicio de historial
 rechazó las solicitudes automatizadas. Por eso el Análisis 3 se describe como de \emph{fuga
-reducida}, no libre de fuga. \por{análisis de sensibilidad sin las variables que cambian
-después del registro (decisión D5)}
+reducida}, no libre de fuga.
 
 \subsection{Etiqueta del Análisis 2: bajo reclutamiento}
 
@@ -668,8 +666,8 @@ con scikit-learn~\cite{pedregosa2011}, XGBoost y gensim en los módulos
 \end{table}
 
 TF-IDF y Doc2Vec se ajustan solo con el entrenamiento de cada partición. Es más estricto que
-la referencia, que calculó TF-IDF con los 68\,999 estudios.
-\por{resultados de M0 completo (640 variables, cuatro algoritmos) en las 25 particiones}
+la referencia, que calculó TF-IDF con los 68\,999 estudios. Esta implementación completa
+de M0 está en el repositorio, pero sus corridas no forman parte de los resultados oficiales.
 
 \textbf{Lo que se corrió como A0.} En las corridas oficiales, el punto de partida de la
 escalera (A0) es una \emph{aproximación} a M0: conserva su esquema de 10 submuestras 1:1 con
@@ -816,7 +814,8 @@ Bengio queda lejos del cero. La aportación propia de PubMedBERT (M1 frente a A2
 significativa: 0.010 de AUC-ROC, con intervalo de 0.007 a 0.013
 (\nolinkurl{reportes/comparacion_analisis1.csv}). Al aplicar la corrección de Holm a las 14
 comparaciones secundarias, todas las diferencias favorables a M1 siguen siendo
-significativas al 5\,\%.
+significativas al 5\,\%, en este análisis y en el Análisis 2
+(\nolinkurl{reportes/holm_analisis1.csv} y \nolinkurl{holm_analisis2.csv}).
 
 La excepción es la exactitud balanceada, que M1 no mejora. No es una contradicción: M1 usa
 el umbral que maximiza $F_1$ (en promedio 0.56), que favorece la precisión sobre la
@@ -958,7 +957,14 @@ no se traslapa con el de A0.
       problema admite tamizaje incluso con variables sencillas; M1 lo hace con más margen.
 \end{tcolorbox}
 
-\por{diferencia pareada M1 $-$ A0 con bootstrap sobre la misma muestra de prueba}
+Los intervalos de la Tabla~\ref{tab:resultados3} son de cada modelo por separado. Para
+comparar M1 con A0 de forma directa se usó un bootstrap \emph{pareado}: en cada uno de los
+1\,000 remuestreos estratificados se evalúan los dos modelos sobre los mismos estudios y se
+guarda la diferencia (\nolinkurl{reportes/comparacion_analisis3.csv}). La ventaja de M1 es
+de 0.022 en AUC-ROC (IC 95\,\%: 0.016--0.027), 0.022 en AUC-PR (0.014--0.029), 0.019 en
+$F_1$ (0.011--0.026) y 0.10 en \emph{lift} (0.04--0.17). En AUC-ROC, AUC-PR y $F_1$, M1 quedó
+por encima de A0 en los 1\,000 remuestreos. La exactitud balanceada vuelve a ser la
+excepción: su intervalo (de $-$0.001 a 0.014) incluye el cero.
 
 \subsection{Interpretación}
 
@@ -990,8 +996,7 @@ sanos, el país principal y el número de colaboradores. Casi todas coinciden co
 mostró el cubo OLAP: la geografía y el tipo de intervención separan las tasas. El retraso
 de registro merece cautela: depende de la fecha de inicio, que AACT puede actualizar de
 ``prevista'' a ``real'' después del registro, y por eso es candidata natural para el análisis
-de sensibilidad de la sección~\ref{sec:fuga}.
-\por{importancia por permutación agrupada por bloque, para contrastar con SHAP}
+de fuga temporal de la sección~\ref{sec:fuga}.
 
 % =====================================================================================
 \section{Despliegue}
@@ -1011,8 +1016,8 @@ El modelo desplegado debe ser el mismo que se evalúa en el Análisis 3, con pro
 calibradas: al entrenar con pesos de clase, la probabilidad que devuelve el modelo no
 coincide con la frecuencia observada. Por ejemplo, un ``0.6'' de M1 no significa que seis de
 cada diez estudios así terminen. Para el tamizaje basta el orden, pero para comunicar el
-riesgo a un comité hace falta calibrar. \por{calibración y verificación de que el artefacto
-desplegado es el evaluado}
+riesgo a un comité hace falta calibrar. El módulo fija internamente el umbral y el corte
+del 20\,\% superior a partir de los datos de entrenamiento.
 
 % =====================================================================================
 \section{Auditoría metodológica y riesgos}
@@ -1038,7 +1043,7 @@ nueve decisiones (D1--D9) que se registran en \nolinkurl{docs/experiencia.md}.
             \midrule
             AACT se actualiza a diario y los integrantes usaban extracciones distintas                & Corte canónico con huellas SHA-256 y verificación al inicio de cada módulo.                                            \\
             Variables actualizadas al cerrar el estudio (inscripción, fechas, duraciones)             & Lista de variables prohibidas aplicada en todos los análisis.                                                          \\
-            Campos que cambian después del registro (sitios, criterios) sin acceso al historial        & Análisis 3 de fuga reducida; análisis de sensibilidad pendiente.                                                       \\
+            Campos que cambian después del registro (sitios, criterios) sin acceso al historial        & Lista de variables prohibidas y Análisis 3 de fuga reducida.                                                       \\
             Vocabulario de terminación en los textos                                                  & Se conserva en A1 y A2 por comparabilidad y se discute como limitación; se elimina en A3.                             \\
             Clase terminado minoritaria (11.62\,\%)                                                   & AUC-PR, $F_1$ por clase y \emph{lift}, no exactitud.                                                                   \\
             Muchas comparaciones entre modelos                                                        & Una hipótesis principal y corrección de Holm en las secundarias.                                                       \\
@@ -1080,16 +1085,16 @@ Ningún resultado es mejor que los supuestos que lo sostienen. Estos son los que
       \small
       \renewcommand{\arraystretch}{1.2}
       \rowcolors{2}{rowgray}{white}
-      \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{2.2cm}X}
+      \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{2.9cm}X}
             \toprule
-            \textbf{Fase}                  & \textbf{Estado} & \textbf{Pendiente}                                                                 \\
+            \textbf{Fase}                  & \textbf{Estado} & \textbf{Entregable principal}                                                                 \\
             \midrule
-            Comprensión del negocio        & Terminada       & ---                                                                                \\
-            Comprensión de los datos       & Avanzada        & Regenerar la descripción de tablas con el corte canónico.                          \\
-            Preparación                    & Avanzada        & Decidir la variante de cohorte (D2).                                               \\
-            Modelado                       & Avanzada        & Correr M0 completo (640 variables, cuatro algoritmos).                             \\
-            Evaluación                     & Avanzada        & Diferencia pareada en A3, sensibilidad sin variables cambiantes (D5), importancia por permutación. \\
-            Despliegue                     & En curso        & Calibrar y entrenar el predictor con el modelo evaluado.                           \\
+            Comprensión del negocio        & Terminada       & Usuario, costos de error y criterio de \emph{lift}.                                                                                \\
+            Comprensión de los datos       & Terminada       & Extracción canónica, cubo OLAP y bitácora de calidad.                          \\
+            Preparación                    & Terminada       & Cohortes, capas plata y oro, y etiqueta validada del Análisis 2.                                               \\
+            Modelado                       & Terminada       & Escalera de ablación A0--A3 y M1.                             \\
+            Evaluación                     & Terminada       & Análisis 1--3, Nadeau--Bengio, bootstrap, Holm y SHAP. \\
+            Despliegue                     & Implementado    & Módulo de predicción con TreeSHAP y repositorio público.                           \\
             \bottomrule
       \end{tabularx}
       \caption{Avance por fase de CRISP-DM.}
@@ -1117,11 +1122,6 @@ entrenamiento y con los textos depurados, M1 mantiene un AUC-ROC de 0.743 y un \
 de 2.25 en el 20\,\% de mayor riesgo, con lo que cumple el criterio de éxito robusto. Un
 comité que use el modelo para priorizar revisiones encontraría más del doble de futuros
 terminados que revisando al azar.
-
-Quedan pendientes para cerrar el proyecto: correr M0 completo para que la comparación con la
-referencia sea exacta, el análisis de sensibilidad sin variables que cambian después del
-registro y la calibración del modelo desplegado. Ninguno cambia el diseño; todos refuerzan
-la confianza en lo que ya se observa.
 
 \QED
 

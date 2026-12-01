@@ -115,3 +115,22 @@ def test_generar_reporte_comparativo_y_referencia(tmp_path):
     assert (tmp_path / "contraste_referencia_prueba.csv").exists()
     comp_m1 = salidas["comparacion_m0_vs_m1"].set_index("metrica")
     assert bool(comp_m1.loc["auc_roc", "supera"]) is True
+
+
+def test_diferencia_bootstrap_pareada_detecta_mejora_y_no_inventa():
+    n = 4000
+    y = (RNG.random(n) < 0.12).astype(int)
+    debil = y * 0.3 + RNG.random(n)
+    fuerte = y * 1.5 + RNG.random(n)
+    auc = lambda yt, ps: roc_auc_score(yt, ps)
+    r = ev.diferencia_bootstrap_pareada(y, debil, fuerte, auc, n=200, semilla=0)
+    assert r["diferencia"] > 0 and r["ic_inferior"] > 0 and r["p_bilateral"] <= 0.01
+    r0 = ev.diferencia_bootstrap_pareada(y, debil, debil, auc, n=200, semilla=0)
+    assert r0["diferencia"] == 0 and r0["ic_inferior"] == 0 and r0["ic_superior"] == 0
+
+
+def test_correccion_holm_conserva_orden_y_es_monotona():
+    p = np.array([0.04, 0.001, 0.03, 0.5])
+    aj = ev.correccion_holm(p)
+    np.testing.assert_allclose(aj, [0.09, 0.004, 0.09, 0.5])
+    assert np.all(aj >= p)

@@ -263,6 +263,54 @@ def intervalo_bootstrap(y: np.ndarray, puntaje: np.ndarray,
     return float(funcion(y, puntaje)), float(np.quantile(valores, alfa)), float(np.quantile(valores, 1 - alfa))
 
 
+def diferencia_bootstrap_pareada(
+    y: np.ndarray,
+    puntaje_a: np.ndarray,
+    puntaje_b: np.ndarray,
+    funcion_a: Callable[[np.ndarray, np.ndarray], float],
+    funcion_b: Callable[[np.ndarray, np.ndarray], float] | None = None,
+    n: int = cfg.N_BOOTSTRAP,
+    nivel: float = 0.95,
+    semilla: int = cfg.SEMILLA_GLOBAL,
+) -> dict[str, float]:
+    """Diferencia B - A con bootstrap pareado (los dos modelos sobre los mismos remuestreos).
+
+    El remuestreo es estratificado por clase, como en `intervalo_bootstrap`. `funcion_b` permite
+    que cada modelo use su propio umbral; por omisión es igual a `funcion_a`. `p_bilateral` es el
+    doble de la fracción de remuestreos en que la diferencia cambia de signo respecto a la
+    estimación puntual (con un mínimo de 1/n).
+    """
+    y = np.asarray(y)
+    puntaje_a, puntaje_b = np.asarray(puntaje_a), np.asarray(puntaje_b)
+    funcion_b = funcion_b or funcion_a
+    rng = np.random.default_rng(semilla)
+    pos, neg = np.flatnonzero(y == 1), np.flatnonzero(y == 0)
+    difs = np.empty(n)
+    for i in range(n):
+        idx = np.concatenate([rng.choice(pos, len(pos)), rng.choice(neg, len(neg))])
+        difs[i] = funcion_b(y[idx], puntaje_b[idx]) - funcion_a(y[idx], puntaje_a[idx])
+    estimacion = float(funcion_b(y, puntaje_b) - funcion_a(y, puntaje_a))
+    alfa = (1 - nivel) / 2
+    cambia_signo = np.mean(difs <= 0) if estimacion > 0 else np.mean(difs >= 0)
+    return {
+        "diferencia": estimacion,
+        "ic_inferior": float(np.quantile(difs, alfa)),
+        "ic_superior": float(np.quantile(difs, 1 - alfa)),
+        "p_bilateral": float(min(1.0, max(2 * cambia_signo, 1 / n))),
+    }
+
+
+def correccion_holm(p_valores: Sequence[float]) -> np.ndarray:
+    """Valores p ajustados por el método secuencial de Holm (1979), en el orden de entrada."""
+    p = np.asarray(p_valores, dtype=float)
+    m = len(p)
+    orden = np.argsort(p)
+    ajustados_ordenados = np.minimum(1.0, np.maximum.accumulate((m - np.arange(m)) * p[orden]))
+    ajustados = np.empty(m)
+    ajustados[orden] = ajustados_ordenados
+    return ajustados
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("archivos_resultados", nargs="+", type=Path, help="Uno o más CSVs con resultados por partición")

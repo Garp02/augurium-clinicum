@@ -1,5 +1,5 @@
 # Fdb version 4
-["pdflatex"] 1796110319.64405 "proyecto_md.tex" "build/proyecto_md.pdf" "proyecto_md" 1796110322.30629 0
+["pdflatex"] 1796125689.83313 "proyecto_md.tex" "build/proyecto_md.pdf" "proyecto_md" 1796125693.58374 0
   "../reportes/figuras/olap_heatmap_fase_sector.png" 1796106430.22497 135911 c52c77206622fc2abad59d99e3541b9f ""
   "../reportes/figuras/olap_tasa_por_fase.png" 1796106430.22497 91802 72484b6799aaa0503b0868b797db2d24 ""
   "../reportes/figuras/shap_importancia_global_m1.png" 1796106430.22497 154726 acb2ae2fc9e724a8424b9490162fae2e ""
@@ -277,10 +277,10 @@
   "/var/lib/texmf/web2c/pdftex/pdflatex.fmt" 1765955584 3348250 33fb68348f0b57e52023f8c361681ff0 ""
   "Img/logo_iimas.png" 1796102225 5925 1301ee003557670d79cf8c0bdaaa4de3 ""
   "Img/logo_unam.png" 1796102225 188003 89225129544cff8517177c36ff313827 ""
-  "build/proyecto_md.aux" 1796110322.12393 16601 466d43dbc6abd5225a94b19f999302cc "pdflatex"
-  "build/proyecto_md.out" 1796110322.12793 5877 e247e0d8cf7a78dc3d76a5eece88e18f "pdflatex"
-  "build/proyecto_md.toc" 1796110322.12793 2913 613636e2e7c12313c89b01e32e1f5d5b "pdflatex"
-  "cuerpo.tex" 1796107113.4299 79947 79c8e0f634326beacb0add0611bd759c ""
+  "build/proyecto_md.aux" 1796125693.40188 16609 e459f4f73dd0f7287238bdd576775958 "pdflatex"
+  "build/proyecto_md.out" 1796125693.40588 5877 e247e0d8cf7a78dc3d76a5eece88e18f "pdflatex"
+  "build/proyecto_md.toc" 1796125693.40588 2913 64a024e2f64c6bb03c1116d63c44bc5a "pdflatex"
+  "cuerpo.tex" 1796125679.30991 80221 e91ab242b8094b0ad6a041eb90735690 ""
   "portada.tex" 1796106767.72976 2470 958c401866c1b0b8e20769510c57bf9b ""
   "proyecto_md.tex" 1796107113.4299 3626 e3e050c59849eea55a1d80e34b30fd63 ""
   (generated)

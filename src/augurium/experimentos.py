@@ -292,12 +292,68 @@ def correr_analisis3_y_shap(params_xgb: dict | None = None, correr_shap: bool = 
     return res_df, boot_df
 
 
+def comparar_analisis3_pareado(referencia: str = "A0", propuesto: str = "A3_M1") -> pd.DataFrame:
+    """Diferencia pareada M1 - A0 en la prueba temporal con bootstrap estratificado (1000x).
+
+    Lee las predicciones ya guardadas y el umbral de cada modelo en `resultados_analisis3.csv`,
+    así que no reentrena nada. Guarda `reportes/comparacion_analisis3.csv`.
+    """
+    preds = pd.read_parquet(cfg.REPORTES / "predicciones_analisis3.parquet")
+    umbrales = pd.read_csv(cfg.REPORTES / "resultados_analisis3.csv").set_index("modelo")["umbral"]
+    y = preds["terminado"].to_numpy(dtype=int)
+    filas = []
+    for metrica in ev.METRICAS:
+        def _f(u: float, m: str = metrica):
+            return lambda yt, ps: ev.calcular_metricas(yt, ps, umbral=u)[m]
+        r = ev.diferencia_bootstrap_pareada(
+            y,
+            preds[f"puntaje_{referencia}"].to_numpy(),
+            preds[f"puntaje_{propuesto}"].to_numpy(),
+            funcion_a=_f(float(umbrales[referencia])),
+            funcion_b=_f(float(umbrales[propuesto])),
+            n=cfg.N_BOOTSTRAP,
+            semilla=cfg.SEMILLA_GLOBAL,
+        )
+        filas.append({"referencia": referencia, "propuesto": propuesto, "metrica": metrica,
+                      **{k: round(v, 6) for k, v in r.items()},
+                      "supera": bool(r["ic_inferior"] > 0)})
+    df = pd.DataFrame(filas)
+    df.to_csv(cfg.REPORTES / "comparacion_analisis3.csv", index=False)
+    print(df, flush=True)
+    return df
+
+
+def aplicar_holm(analisis: str) -> pd.DataFrame:
+    """Agrega valores p ajustados por Holm a las comparaciones secundarias de un análisis.
+
+    La hipótesis principal (A0 frente a A3_M1 en AUC-ROC) queda fuera de la familia y sin
+    ajuste (decisión D9). Guarda `reportes/holm_analisis{analisis}.csv`.
+    """
+    comp = pd.read_csv(cfg.REPORTES / f"comparacion_analisis{analisis}.csv")
+    principal = (comp["referencia"] == "A0") & (comp["propuesto"] == "A3_M1") & (comp["metrica"] == "auc_roc")
+    comp["familia"] = np.where(principal, "principal", "secundaria")
+    comp["p_holm"] = comp["p_valor"]
+    sec = ~principal
+    comp.loc[sec, "p_holm"] = ev.correccion_holm(comp.loc[sec, "p_valor"].to_numpy())
+    comp["significativa_holm"] = (comp["p_holm"] < 0.05) & (comp["diferencia_media"] > 0)
+    comp.to_csv(cfg.REPORTES / f"holm_analisis{analisis}.csv", index=False)
+    print(comp[["referencia", "metrica", "diferencia_media", "p_valor", "p_holm", "significativa_holm"]], flush=True)
+    return comp
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--todo", action="store_true", help="Ejecuta Análisis 1, Análisis 2, Análisis 3 y SHAP")
     parser.add_argument("--analisis", choices=("1", "2", "3"), default=None)
     parser.add_argument("--shap", action="store_true")
+    parser.add_argument("--comparaciones", action="store_true",
+                        help="Sin reentrenar: diferencia pareada del Análisis 3 y corrección de Holm de los Análisis 1 y 2")
     args = parser.parse_args()
+
+    if args.comparaciones:
+        comparar_analisis3_pareado()
+        aplicar_holm("1")
+        aplicar_holm("2")
 
     if args.todo or args.analisis == "1":
         correr_analisis1()
