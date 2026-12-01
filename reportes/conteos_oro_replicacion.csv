@@ -1,0 +1,19 @@
+paso,n_antes,n_despues,n_eliminados,n_positivos,prop_positivos,nota
+base cohorte,74994,74994,0,8717.0,0.1162,
+unión studies,74994,74994,0,,,+19 columnas
+unión eligibilities,74994,74994,0,,,+10 columnas
+unión designs,74994,74994,0,,,+10 columnas
+unión responsible_parties,74994,74994,0,,,+1 columnas
+unión brief_summaries,74994,74994,0,,,+1 columnas
+unión detailed_descriptions,74994,74994,0,,,+1 columnas
+unión facilities,74994,74994,0,,,+3 columnas
+unión countries,74994,74994,0,,,+1 columnas
+unión sponsors,74994,74994,0,,,+5 columnas
+unión interventions,74994,74994,0,,,+11 columnas
+unión design_groups,74994,74994,0,,,+4 columnas
+unión design_outcomes,74994,74994,0,,,+4 columnas
+unión browse_conditions,74994,74994,0,,,+3 columnas
+unión overall_officials,74994,74994,0,,,+3 columnas
+unión keywords,74994,74994,0,,,+2 columnas
+variables derivadas,74994,74994,0,,,95 columnas totales
+normalización de booleanos,74994,74994,0,,,boolean -> TRUE/FALSE/MISSING

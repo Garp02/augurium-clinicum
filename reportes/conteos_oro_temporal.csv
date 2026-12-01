@@ -1,0 +1,20 @@
+paso,n_antes,n_despues,n_eliminados,n_positivos,prop_positivos,nota
+base cohorte,86989,86989,0,10227.0,0.1176,
+unión studies,86989,86989,0,,,+19 columnas
+unión eligibilities,86989,86989,0,,,+10 columnas
+unión designs,86989,86989,0,,,+10 columnas
+unión responsible_parties,86989,86989,0,,,+1 columnas
+unión brief_summaries,86989,86989,0,,,+1 columnas
+unión detailed_descriptions,86989,86989,0,,,+1 columnas
+unión facilities,86989,86989,0,,,+3 columnas
+unión countries,86989,86989,0,,,+1 columnas
+unión sponsors,86989,86989,0,,,+5 columnas
+unión interventions,86989,86989,0,,,+11 columnas
+unión design_groups,86989,86989,0,,,+4 columnas
+unión design_outcomes,86989,86989,0,,,+4 columnas
+unión browse_conditions,86989,86989,0,,,+3 columnas
+unión overall_officials,86989,86989,0,,,+3 columnas
+unión keywords,86989,86989,0,,,+2 columnas
+variables derivadas,86989,86989,0,,,96 columnas totales
+normalización de booleanos,86989,86989,0,,,boolean -> TRUE/FALSE/MISSING
+filtro libre de fuga (Análisis 3),86989,86989,0,,,columnas eliminadas: 7; textos filtrados (quitar_oracion=True)
