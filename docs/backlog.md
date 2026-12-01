@@ -102,7 +102,7 @@ flowchart TD
 
 ### Carril Magno — Embeddings PubMedBERT y Ablación A0–A3 / M1 (11 PE)
 - [x] **[P2-M1 | Magno | 6 PE]** Construir `src/augurium/texto.py` (+ pruebas en `tests/test_modelos.py`):
-  - Extracción por lotes y caché en disco (`data/oro/embeddings_pubmedbert_*.parquet`) de representaciones densas con **PubMedBERT** (`sentence-transformers`), más `ProyectorEmbeddingsPCA` a 100 componentes ajustado por fold *(código listo; pendiente ejecutar extracción sobre `data/oro/`).*
+  - Extracción por lotes y caché en disco (`data/oro/embeddings_pubmedbert_*.parquet`) de representaciones densas con **PubMedBERT** (`sentence-transformers`), más `ProyectorEmbeddingsPCA` a 100 componentes ajustado por fold *(código y embeddings completados: 74,994×768 y 86,989×768 en `data/oro/` y compartidos en Drive).*
 - [x] **[P2-M2 | Magno | 5 PE]** Implementar `src/augurium/modelos.py` (+ `tests/test_modelos.py`):
   - Escalera completa de ablación: **A0** (ensamble XGBoost de M0) $\rightarrow$ **A1** (XGBoost con `scale_pos_weight = n_completados / n_terminados`) $\rightarrow$ **A2** (`A1` + variables adicionales de `oro.py`) $\rightarrow$ **A3 = M1** (`A2` + PubMedBERT PCA-100 + selección de umbral que maximiza F1 en validación interna con `evaluacion.umbral_max_f1`), con búsqueda aleatoria de **20 configuraciones** y CV 3-fold.
 
