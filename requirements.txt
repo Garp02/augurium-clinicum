@@ -5,6 +5,7 @@
 pandas==2.3.3
 numpy==2.2.6
 pyarrow==23.0.1
+duckdb==1.5.1
 SQLAlchemy==2.0.46
 psycopg[binary]==3.3.9
 python-dotenv==1.2.4
