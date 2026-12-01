@@ -36,7 +36,7 @@ from augurium import config as cfg
 from augurium import evaluacion as ev
 from augurium.texto import ProyectorEmbeddingsPCA
 
-# Columnas que nunca son predictores tabulares
+# Columnas que nunca son predictores tabulares (incluye fuga temporal H11/H12 en todos los análisis)
 COLUMNAS_NO_PREDICTORAS = {
     "nct_id",
     "terminado",
@@ -47,15 +47,14 @@ COLUMNAS_NO_PREDICTORAS = {
     "completion_date",
     "primary_completion_date",
     "study_first_submitted_date",
+    *cfg.COLUMNAS_FUGA_TEMPORAL,
 }
 
-# Subconjunto tabular base (M0 / A0 / A1) antes de agregar variables derivadas/enriquecidas de M1 (A2)
+# Subconjunto tabular base (M0 / A0 / A1) libre de enrollment/enrollment_type (H11)
 COLUMNAS_BASE_M0 = {
     "pais_principal",
     "study_type",
     "phase",
-    "enrollment",
-    "enrollment_type",
     "number_of_arms",
     "number_of_groups",
     "has_dmc",
@@ -339,6 +338,13 @@ def evaluar_cv_repetida(
     min_frecuencia_cat: int = 10,
 ) -> pd.DataFrame:
     """Evalúa una lista de modelos sobre las mismas particiones (25 pares en el diseño final)."""
+    ids_df = set(df["nct_id"])
+    ids_part = set(particiones["nct_id"])
+    if ids_df != ids_part or len(df) != len(particiones):
+        raise ValueError(
+            f"Los identificadores nct_id de df ({len(df)}) y particiones ({len(particiones)}) no coinciden "
+            f"(solo en df: {len(ids_df - ids_part)}, solo en particiones: {len(ids_part - ids_df)})"
+        )
     df_ord = df.set_index("nct_id").loc[particiones["nct_id"]].reset_index()
     y = df_ord[objetivo].to_numpy(dtype=int)
 

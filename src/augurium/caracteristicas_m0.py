@@ -40,9 +40,8 @@ DIM_OBJETIVO_M0 = 640
 DIM_DOC2VEC_DEFECTO = 200
 DIM_TFIDF_DEFECTO = 300
 
-# Bloques tabulares base del método de referencia (Elkin y Zhu, 2021)
+# Bloques tabulares base del método de referencia (Elkin y Zhu, 2021; H11: sin enrollment ni enrollment_type)
 COLUMNAS_NUMERICAS_M0: tuple[str, ...] = (
-    "enrollment",
     "number_of_arms",
     "number_of_groups",
     "minimum_age",
@@ -76,7 +75,6 @@ COLUMNAS_CATEGORICAS_M0: tuple[str, ...] = (
     "pais_principal",
     "study_type",
     "phase",
-    "enrollment_type",
     "plan_to_share_ipd",
     "source_class",
     "gender",
@@ -108,16 +106,14 @@ COLUMNAS_CATEGORICAS_M0: tuple[str, ...] = (
     "tiene_grupo_experimental",
 )
 
-# Variables derivadas propias de la propuesta (se incorporan en el escalón A2 de M1)
+# Variables derivadas propias de la propuesta (se incorporan en el escalón A2 de M1; H12: sin duración real ni enrollment)
 COLUMNAS_ADICIONALES_M1: tuple[str, ...] = (
     "anio_inicio",
     "mes_inicio",
     "retraso_registro_dias",
-    "duracion_planeada_dias",
     "rango_edad",
     "es_multicentrico",
     "es_multinacional",
-    "enrollment_por_sitio",
     "n_enmascarados",
     "longitud_resumen_breve",
     "longitud_descripcion_detallada",

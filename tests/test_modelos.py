@@ -23,6 +23,9 @@ def _dataset_sintetico(n: int = 300) -> tuple[pd.DataFrame, pd.DataFrame]:
         "has_dmc": RNG.choice(["TRUE", "FALSE", "MISSING"], size=n),
         "n_sitios": (y * 2 + RNG.integers(1, 10, size=n)).astype(float),
         "minimum_age": RNG.uniform(18, 50, size=n),
+        "retraso_registro_dias": (30.0 - y.astype(float) * 15.0 + RNG.normal(0, 10, size=n)),
+        "enrollment": RNG.integers(10, 500, size=n).astype(float),
+        "enrollment_type": RNG.choice(["ACTUAL", "ESTIMATED"], size=n),
         "duracion_planeada_dias": (365.0 - y.astype(float) * 120.0 + RNG.normal(0, 40, size=n)),
         "texto_titulo_breve": [f"Trial {i}" for i in range(n)],
         "texto_resumen_breve": [f"Clinical study summary {i}" for i in range(n)],
@@ -67,10 +70,32 @@ def test_columnas_tabulares_separa_m0_y_m1():
     df, _ = _dataset_sintetico(30)
     num_m0, cat_m0 = modelos.columnas_tabulares(df, conjunto="m0")
     num_m1, cat_m1 = modelos.columnas_tabulares(df, conjunto="m1")
-    assert "duracion_planeada_dias" not in num_m0
-    assert "duracion_planeada_dias" in num_m1
+    assert "retraso_registro_dias" not in num_m0
+    assert "retraso_registro_dias" in num_m1
     assert "nct_id" not in num_m1 and "terminado" not in num_m1
     assert all(not c.startswith("texto_") for c in num_m1 + cat_m1)
+
+
+def test_ninguna_variable_prohibida_en_ningun_modelo():
+    from augurium import caracteristicas_m0 as cm0
+    from augurium import config as cfg
+
+    prohibidas = set(cfg.COLUMNAS_FUGA_TEMPORAL)
+    df, _ = _dataset_sintetico(30)
+    for conjunto in ("m0", "m1"):
+        num, cat = modelos.columnas_tabulares(df, conjunto=conjunto)
+        assert prohibidas.isdisjoint(num + cat)
+    assert prohibidas.isdisjoint(cm0.COLUMNAS_NUMERICAS_M0)
+    assert prohibidas.isdisjoint(cm0.COLUMNAS_CATEGORICAS_M0)
+    assert prohibidas.isdisjoint(cm0.COLUMNAS_ADICIONALES_M1)
+
+
+def test_evaluar_cv_repetida_rechaza_ids_distintos():
+    df, _ = _dataset_sintetico(60)
+    particiones = ev.asignar_particiones(df["nct_id"].iloc[:-1], df["terminado"].iloc[:-1], semillas=(0,), n_particiones=2)
+    spec = modelos.EspecificacionModelo(nombre="M0_lr", estimador=LogisticRegression(), conjunto_variables="m0")
+    with pytest.raises(ValueError, match="no coinciden"):
+        modelos.evaluar_cv_repetida(df, particiones, [spec])
 
 
 def test_evaluar_cv_repetida_y_comparar():
