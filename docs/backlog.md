@@ -115,8 +115,8 @@ flowchart TD
 
 > **Dependencia:** Requiere S0, S1 y P2 completos. Una vez fijados los hiperparámetros en `(rep=0, fold=0)` y guardados en `reportes/hiperparametros_*.json`, las corridas se reparten en dos máquinas en paralelo:
 
-- [ ] **[S2-M1 | Magno | 3 PE]** Ejecutar **Análisis 1** (M0 con sus 4 algoritmos + escalera de ablación A0, A1, A2, A3/M1 sobre las 25 particiones de `reportes/particiones_replicacion.parquet`) y guardar métricas/predicciones en `reportes/resultados_analisis1.csv`.
-- [ ] **[S2-M2 | Magno | 2 PE]** Ejecutar **Análisis 3** (entrenamiento 2000–2012, prueba 2013–2017 con `tabla_temporal.parquet` libre de fuga para M0 y M1) y guardar predicciones de prueba y métricas en `reportes/resultados_analisis3.csv` y `reportes/predicciones_analisis3.parquet`.
+- [x] **[S2-M1 | Magno | 3 PE]** Ejecutar **Análisis 1** (M0 con sus 4 algoritmos + escalera de ablación A0, A1, A2, A3/M1 sobre las 25 particiones de `reportes/particiones_replicacion.parquet`) y guardar métricas/predicciones en `reportes/resultados_analisis1.csv` *(completado: A3_M1 AUC-ROC 0.7613 vs A0 0.7243, p=2.44e-15)*.
+- [x] **[S2-M2 | Magno | 2 PE]** Ejecutar **Análisis 3** (entrenamiento 2000–2012, prueba 2013–2017 con `tabla_temporal.parquet` libre de fuga para M0 y M1) y guardar predicciones de prueba y métricas en `reportes/resultados_analisis3.csv` y `reportes/predicciones_analisis3.parquet` *(completado: A3_M1 AUC-ROC 0.7433, Lift 20% 2.2501)*.
 - [ ] **[S2-O1 | Omar | 2 PE]** Ejecutar **Análisis 2** (M0 vs. M1 sobre terminación por bajo reclutamiento en las 25 particiones de `reportes/particiones_analisis2.parquet`) y guardar resultados en `reportes/resultados_analisis2.csv`.
 
 ---
@@ -130,7 +130,7 @@ flowchart TD
 - [x] **[P3-O2 | Omar | 3 PE]** Construir el **módulo de predicción de despliegue** (`src/augurium/prediccion.py` + `tests/test_prediccion.py`): interfaz `PredictorProtocolo` y CLI que recibe la ficha de un estudio registrado, descarta fuga temporal/léxica, devuelve su probabilidad de terminación anticipada, bandera de pertenencia al 20 % de mayor riesgo y los principales factores impulsores del riesgo (TreeSHAP).
 
 ### Carril Magno — Evaluación de negocio e Interpretabilidad SHAP (3 PE)
-- [ ] **[P3-M1 | Magno | 1 PE]** Calcular intervalos de confianza por **bootstrap estratificado** (1000 remuestreos, `evaluacion.intervalo_bootstrap`) sobre el conjunto de prueba temporal del **Análisis 3** y verificar formalmente el criterio de éxito del negocio (**Lift $\ge 2.0$ en el 20 % superior**) en `reportes/bootstrap_analisis3.csv`.
+- [x] **[P3-M1 | Magno | 1 PE]** Calcular intervalos de confianza por **bootstrap estratificado** (1000 remuestreos, `evaluacion.intervalo_bootstrap`) sobre el conjunto de prueba temporal del **Análisis 3** y verificar formalmente el criterio de éxito del negocio (**Lift $\ge 2.0$ en el 20 % superior**) en `reportes/bootstrap_analisis3.csv` *(completado: Lift 20% = 2.2501, IC 95% [2.1866, 2.3284] — éxito robusto)*.
 - [x] **[P3-M2 | Magno | 2 PE]** Implementar `src/augurium/interpretabilidad.py` con **SHAP**: importancia global de variables (estructuradas vs. texto/PubMedBERT), gráficos resumen para Análisis 1–3 y explicaciones locales exportadas a `reportes/figuras/` *(implementado con TreeSHAP nativo de XGBoost `pred_contribs=True` + pruebas en `tests/test_interpretabilidad.py`)*.
 
 ### Carril Ibra — Auditoría ligera de reproducibilidad (1 PE)
