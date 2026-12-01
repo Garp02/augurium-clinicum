@@ -8,6 +8,12 @@ Proyecto final de **Minería de Datos**, Licenciatura en Ciencia de Datos
 - Martínez Muñoz Alan Magno
 - Munive Ramírez Ibrahim
 
+## Entregables
+
+- **Presentación:** https://augurium-clinicum-edgaromarcruzgutierrez.vercel.app/
+- **Artículo (PDF):** [`reporte_augurium/build/proyecto_md.pdf`](reporte_augurium/build/proyecto_md.pdf)
+- **Repositorio:** https://github.com/Garp02/augurium-clinicum
+
 ---
 
 ## Resumen
