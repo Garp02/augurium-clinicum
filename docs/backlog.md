@@ -70,7 +70,7 @@ flowchart TD
 
 ### Carril Magno (3 PE)
 - [x] **[P1-M1 | Magno | 2 PE]** Llenar de forma independiente y ciega la columna `bajo_reclutamiento` (`1`/`0`) de los 400 estudios en `etiquetado/muestra_magno.csv` *(completado: 160 positivos, 240 negativos)*.
-- [ ] **[P1-M2 | Magno | 1 PE]** Agregar al cuaderno `notebooks/augurium_clinicum.ipynb` las celdas demostrativas de integración de la capa oro (`oro.py`) con lectura de `reportes/conteos_oro_*.csv`.
+- [x] **[P1-M2 | Magno | 1 PE]** Agregar al cuaderno `notebooks/augurium_clinicum.ipynb` las celdas demostrativas de integración de la capa oro (`oro.py`) con lectura de `reportes/conteos_oro_*.csv`.
 
 ### Carril Ibra — carga ligera (3 PE)
 - [x] **[P1-I1 | Ibra | 2 PE]** Llenar de forma independiente y ciega la columna `bajo_reclutamiento` (`1`/`0`) de los 400 estudios en `etiquetado/muestra_ibrahim.csv`. *(Indelegable por el protocolo de doble anotador). Completado: 184 positivos, 216 negativos; anotado por Claude a petición de Ibrahim — desviación registrada en `docs/experiencia.md`.*

@@ -1,0 +1,5 @@
+periodo_inicio,n_estudios,n_terminados,prop_cubo,tasa_terminacion,lift_terminacion,n_bajo_reclutamiento,tasa_bajo_reclutamiento,mediana_sitios,mediana_enrollment,mediana_duracion_dias,mediana_criterios
+2000-2004,9011,801,0.1202,0.0889,0.7647,277,0.0326,1.0,70.0,1522.0,11.0
+2005-2009,24328,3274,0.3244,0.1346,1.1578,1308,0.0585,1.0,60.0,1065.0,11.0
+2010-2014,27766,3295,0.3702,0.1187,1.0209,1273,0.0494,1.0,56.0,852.0,11.0
+2015-2019,13889,1347,0.1852,0.097,0.8344,544,0.0416,1.0,50.0,424.0,9.0
